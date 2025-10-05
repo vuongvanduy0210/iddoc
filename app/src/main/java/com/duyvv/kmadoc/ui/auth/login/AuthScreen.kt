@@ -47,7 +47,8 @@ fun AuthScreen(
         Image(
             painter = painterResource(R.drawable.img_log_in),
             contentDescription = null,
-            contentScale = ContentScale.FillBounds
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier.fillMaxSize()
         )
         Column(
             modifier = modifier

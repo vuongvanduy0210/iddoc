@@ -141,7 +141,7 @@ fun ListFormScreen(
         Spacer(Modifier.height(20.dp))
         SearchTextField(
             value = viewModel.keySearch.collectAsStateWithLifecycle().value,
-            hint = "Tên Sinh viên",
+            hint = "Tên sinh viên",
             onValueChange = {
                 viewModel.onEvent(ListFormContract.ListFormIntent.SearchItem(it))
             },
