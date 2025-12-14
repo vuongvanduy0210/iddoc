@@ -26,7 +26,9 @@ data class Field(
 data class Student(
     val studentCode: String = "",
     val studentId: String = "",
-    val username: String = ""
+    val username: String = "",
+    val createdAt: String = "",
+    val deletedAt: String? = null
 ) : Serializable
 
 enum class FormStatus(val title: String) {

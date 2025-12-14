@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_student"
+    app:startDestination="@id/studentListFragment">
+
+    <fragment
+        android:id="@+id/studentListFragment"
+        android:name="com.duyvv.kmadoc.ui.student.StudentListFragment"
+        android:label="StudentListFragment">
+        <action
+            android:id="@+id/action_list_to_detail"
+            app:destination="@id/studentDetailFragment"
+            app:enterAnim="@android:anim/fade_in"
+            app:exitAnim="@android:anim/fade_out"
+            app:popEnterAnim="@android:anim/fade_in"
+            app:popExitAnim="@android:anim/fade_out" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/studentDetailFragment"
+        android:name="com.duyvv.kmadoc.ui.student.StudentDetailFragment"
+        android:label="StudentDetailFragment">
+
+        <argument
+            android:name="arg_student"
+            app:argType="com.duyvv.kmadoc.data.model.Student" />
+    </fragment>
+</navigation>

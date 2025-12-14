@@ -21,6 +21,7 @@ import com.duyvv.kmadoc.data.dto.response.LoginResponse
 import com.duyvv.kmadoc.data.dto.response.SignUpResponse
 import com.duyvv.kmadoc.data.dto.response.StatisticsResponse
 import com.duyvv.kmadoc.data.dto.response.StudentInfoResponse
+import com.duyvv.kmadoc.data.dto.response.StudentResponse
 import com.duyvv.kmadoc.data.dto.response.UpdateStatusFormResponse
 import com.duyvv.kmadoc.util.SharePreferenceExt
 import io.ktor.client.HttpClient
@@ -165,5 +166,9 @@ class FormManagementService @Inject constructor(private val client: HttpClient) 
 
     suspend fun countForms(): CountFormsResponse {
         return client.get("v1/forms/statistic/count").body()
+    }
+
+    suspend fun getListStudents(): StudentResponse {
+        return client.get("v1/students").body()
     }
 }

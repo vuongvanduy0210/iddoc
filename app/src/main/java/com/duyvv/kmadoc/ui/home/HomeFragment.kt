@@ -1,13 +1,16 @@
 package com.duyvv.kmadoc.ui.home
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
+import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.duyvv.kmadoc.R
 import com.duyvv.kmadoc.base.BaseFragment
 import com.duyvv.kmadoc.databinding.FragmentHomeBinding
+import com.duyvv.kmadoc.ui.student.StudentActivity
 import com.duyvv.kmadoc.util.SharePreferenceExt
 import com.duyvv.kmadoc.util.gone
 import com.duyvv.kmadoc.util.visible
@@ -31,11 +34,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>(
         super.initView()
         binding.tvUserName.text = SharePreferenceExt.userInfo.username
 
-        if (SharePreferenceExt.isAdminAccount) {
-            binding.btCreateForm.gone()
-        } else {
-            binding.btCreateForm.visible()
-        }
+        binding.btCreateForm.isVisible = !SharePreferenceExt.isAdminAccount
+        binding.btStudentList.isVisible = SharePreferenceExt.isAdminAccount
     }
 
     @SuppressLint("SetTextI18n")
@@ -61,6 +61,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>(
 
         binding.btStatistic.setOnClickListener {
             navigate(R.id.statisticFragment)
+        }
+
+        binding.btStudentList.setOnClickListener {
+            context?.startActivity(Intent(context, StudentActivity::class.java))
         }
     }
 

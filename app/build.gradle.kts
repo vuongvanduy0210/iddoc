@@ -1,3 +1,4 @@
+import com.android.build.gradle.ProguardFiles.getDefaultProguardFile
 import com.android.build.gradle.internal.scope.ProjectInfo.Companion.getBaseName
 
 plugins {
@@ -36,11 +37,17 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // BẬT MINIFY Ở ĐÂY
+            isMinifyEnabled = true
+
+            // (Khuyên dùng) Bật thêm cái này để xóa resource thừa
+            isShrinkResources = true
+
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
@@ -53,7 +60,6 @@ android {
     buildFeatures {
         compose = true
         viewBinding = true
-        dataBinding = true
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.1"
@@ -78,6 +84,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.navigation.common.ktx)
+    implementation(libs.androidx.compose.material3)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -103,4 +110,5 @@ dependencies {
     implementation(libs.cloudinary)
     implementation(libs.constraintlayout)
     implementation(libs.chart)
+    implementation(libs.androidx.compose.material.icons.extended)
 }

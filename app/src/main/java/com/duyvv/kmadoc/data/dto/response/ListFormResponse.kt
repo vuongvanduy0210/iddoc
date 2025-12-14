@@ -52,5 +52,9 @@ data class StudentDTO(
     @SerializedName("studentId")
     val studentId: String? = null,
     @SerializedName("username")
-    val username: String? = null
+    val username: String? = null,
+    @SerializedName("createdAt")
+    val createdAt: String? = null,
+    @SerializedName("deletedAt")
+    val deletedAt: String? = null,
 )

@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Hãy chắc chắn package này CHÍNH XÁC với dự án của bạn
+-keep class com.duyvv.kmadoc.data.model.** { *; }
+-keep class com.duyvv.kmadoc.data.dto.** { *; }

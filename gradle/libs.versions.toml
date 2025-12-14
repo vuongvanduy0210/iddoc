@@ -9,6 +9,7 @@ lifecycleRuntimeKtx = "2.8.7"
 activityCompose = "1.9.3"
 composeBom = "2024.12.01"
 appcompat = "1.7.0"
+materialIconsExtended = "1.7.8"
 progresshub = "1.0.0"
 hilt = "2.51.1"
 navigation = "2.8.5"
@@ -22,8 +23,10 @@ navigationCommonKtx = "2.8.5"
 material = "1.5.0"
 constraintlayout = "2.2.0"
 chart = "v3.1.0"
+material3 = "1.4.0"
 
 [libraries]
+androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "materialIconsExtended" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
@@ -57,6 +60,7 @@ cloudinary = { group = "com.cloudinary", name = "cloudinary-android", version.re
 androidx-navigation-common-ktx = { group = "androidx.navigation", name = "navigation-common-ktx", version.ref = "navigationCommonKtx" }
 constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 chart = { group = "com.github.PhilJay", name = "MPAndroidChart", version.ref = "chart" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

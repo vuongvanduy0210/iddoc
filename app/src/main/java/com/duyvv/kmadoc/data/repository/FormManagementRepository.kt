@@ -11,6 +11,7 @@ import com.duyvv.kmadoc.data.dto.response.CreateFormResponse
 import com.duyvv.kmadoc.data.dto.response.FormTypesResponse
 import com.duyvv.kmadoc.data.dto.response.ListFormResponse
 import com.duyvv.kmadoc.data.dto.response.StatisticsResponse
+import com.duyvv.kmadoc.data.dto.response.StudentResponse
 import com.duyvv.kmadoc.data.dto.response.UpdateStatusFormResponse
 import com.duyvv.kmadoc.data.remote.service.FormManagementService
 import com.duyvv.kmadoc.util.DEFAULT_ERROR_MESSAGE
@@ -51,6 +52,7 @@ interface FormManagementRepository {
     suspend fun getStatisticsForm(request: StatisticsRequest): Result<StatisticsResponse>
 
     suspend fun countForms(): Result<CountFormsResponse>
+    suspend fun getListStudents(): Result<StudentResponse>
 }
 
 class FormManagementRepositoryImpl @Inject constructor(
@@ -176,6 +178,18 @@ class FormManagementRepositoryImpl @Inject constructor(
     override suspend fun countForms(): Result<CountFormsResponse> {
         return runCatching {
             service.countForms()
+        }.mapCatching {
+            if (it.message == "Successfull") {
+                it
+            } else {
+                throw Exception(it.message ?: DEFAULT_ERROR_MESSAGE)
+            }
+        }
+    }
+
+    override suspend fun getListStudents(): Result<StudentResponse> {
+        return runCatching {
+            service.getListStudents()
         }.mapCatching {
             if (it.message == "Successfull") {
                 it

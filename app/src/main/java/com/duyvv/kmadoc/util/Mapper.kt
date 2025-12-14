@@ -270,7 +270,9 @@ fun StudentDTO.toDomainModel(): Student {
     return Student(
         studentCode = this.studentCode ?: "",
         studentId = this.studentId ?: "",
-        username = this.username ?: ""
+        username = this.username ?: "",
+        createdAt = this.createdAt ?: "",
+        deletedAt = this.deletedAt
     )
 }
 

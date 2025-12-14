@@ -66,7 +66,8 @@ fun FilterFormScreen(
                     .align(Alignment.CenterStart)
                     .nonAimClickable {
                         onClickBack.invoke()
-                    }
+                    },
+                tint = Color.Unspecified
             )
             Text(
                 "Lọc đơn",
