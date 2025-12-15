@@ -2,6 +2,7 @@ package com.duyvv.kmadoc.ui.camera
 
 import android.app.Activity.RESULT_OK
 import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
@@ -43,6 +44,15 @@ class CameraFragment : BaseFragment<FragmentCameraBinding, CameraViewModel>(
             GmsDocumentScanningResult.fromActivityResultIntent(result.data).let { it ->
                 viewModel.updateUri(it?.pages?.map { it.imageUri }?.first())
             }
+        }
+    }
+
+    private val pickMediaLauncher = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.updateUri(uri)
+        } else {
         }
     }
 
@@ -107,6 +117,12 @@ class CameraFragment : BaseFragment<FragmentCameraBinding, CameraViewModel>(
             viewModel.imageUri.value?.let {
                 showFullScreenImage(requireContext(), imageUri = it)
             }
+        }
+
+        binding.btGallery.setOnClickListener {
+            pickMediaLauncher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
         }
 
         binding.btContinue.setOnClickListener {

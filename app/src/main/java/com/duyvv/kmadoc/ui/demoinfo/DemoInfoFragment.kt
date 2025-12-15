@@ -10,6 +10,7 @@ import androidx.navigation.fragment.findNavController
 import com.duyvv.kmadoc.R
 import com.duyvv.kmadoc.base.BaseNonBindingFragment
 import com.duyvv.kmadoc.base.mvi.MviEffect
+import com.duyvv.kmadoc.biometric.BiometricHelper
 import com.duyvv.kmadoc.data.model.FormModel
 import com.duyvv.kmadoc.data.model.FormStatus
 import com.duyvv.kmadoc.data.model.FormTypeModel
@@ -35,11 +36,14 @@ class DemoInfoFragment : BaseNonBindingFragment<DemoInfoViewModel>() {
 
     override val viewModel: DemoInfoViewModel by viewModels()
 
+    private lateinit var biometricHelper: BiometricHelper
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+        biometricHelper = BiometricHelper(this)
         // loai don
         viewModel.typeModel = arguments?.getString(FORM_TYPE_KEY).fromJson<FormTypeModel>()
         viewModel.updateFormData(arguments?.getString(FORM_KEY).fromJson<FormModel>())
@@ -93,7 +97,11 @@ class DemoInfoFragment : BaseNonBindingFragment<DemoInfoViewModel>() {
                                     categoryId = it
                                 )
                             } else {
-                                viewModel.createForm(viewModel.typeModel!!)
+                                biometricHelper.authenticate(
+                                    onSuccess = {
+                                        viewModel.createForm(viewModel.typeModel!!)
+                                    }
+                                )
                             }
                         }
                     },

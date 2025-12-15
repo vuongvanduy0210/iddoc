@@ -9,6 +9,7 @@ import androidx.fragment.app.viewModels
 import com.duyvv.kmadoc.R
 import com.duyvv.kmadoc.base.BaseNonBindingFragment
 import com.duyvv.kmadoc.base.mvi.MviState
+import com.duyvv.kmadoc.biometric.BiometricHelper
 import com.duyvv.kmadoc.data.model.FormTypeModel
 import com.duyvv.kmadoc.ui.selectform.SelectFormTypeFragment.Companion.FORM_TYPE_KEY
 import com.duyvv.kmadoc.util.fromJson
@@ -22,14 +23,19 @@ class CreateFormFragment : BaseNonBindingFragment<CreateFormViewModel>() {
 
     override val viewModel: CreateFormViewModel by viewModels()
 
+    // 1. Khai báo Helper
+    private lateinit var biometricHelper: BiometricHelper
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        // loai don
+        // 2. Khởi tạo Helper
+        biometricHelper = BiometricHelper(this)
+
         val formTypeModel = arguments?.getString(FORM_TYPE_KEY).fromJson<FormTypeModel>()
-        // loai tuong tac voi don: tao, upload, cap nhat
+
         return ComposeView(requireContext()).apply {
             setContent {
                 CreateFormScreen(
@@ -37,54 +43,46 @@ class CreateFormFragment : BaseNonBindingFragment<CreateFormViewModel>() {
                     formTypeModel = formTypeModel,
                     onClickSelectBirthday = {
                         openPickDate { result ->
-                            viewModel.createFormModel.update {
-                                it.copy(birthday = result)
-                            }
+                            viewModel.createFormModel.update { it.copy(birthday = result) }
                         }
                     },
                     onClickSelectPersonalIdDate = {
                         openPickDate { result ->
-                            viewModel.createFormModel.update {
-                                it.copy(dateCCCD = result)
-                            }
+                            viewModel.createFormModel.update { it.copy(dateCCCD = result) }
                         }
                     },
                     onClickSelectFormDate = {
                         openPickDate { result ->
-                            viewModel.createFormModel.update {
-                                it.copy(formDate = result)
-                            }
+                            viewModel.createFormModel.update { it.copy(formDate = result) }
                         }
                     },
+                    // 3. Sử dụng Helper gọn gàng
                     onClickContinue = {
-                        viewModel.createForm(formTypeModel!!)
+                        biometricHelper.authenticate(
+                            onSuccess = {
+                                // Logic khi thành công
+                                viewModel.createForm(formTypeModel!!)
+                            }
+                        )
                     },
                     onClickSelectDropOutDate = {
                         openPickDate { result ->
-                            viewModel.createFormModel.update {
-                                it.copy(dropOffDate = result)
-                            }
+                            viewModel.createFormModel.update { it.copy(dropOffDate = result) }
                         }
                     },
                     onSelectSignDate = {
                         openPickDate { result ->
-                            viewModel.createFormModel.update {
-                                it.copy(signDate = result)
-                            }
+                            viewModel.createFormModel.update { it.copy(signDate = result) }
                         }
                     },
                     onClickSelectReservedDate = {
                         openPickDate { result ->
-                            viewModel.createFormModel.update {
-                                it.copy(reservedDate = result)
-                            }
+                            viewModel.createFormModel.update { it.copy(reservedDate = result) }
                         }
                     },
                     onClickSelectContinueStudyDate = {
                         openPickDate { result ->
-                            viewModel.createFormModel.update {
-                                it.copy(continueStudyDate = result)
-                            }
+                            viewModel.createFormModel.update { it.copy(continueStudyDate = result) }
                         }
                     }
                 )
@@ -99,9 +97,7 @@ class CreateFormFragment : BaseNonBindingFragment<CreateFormViewModel>() {
                     navigate(
                         id = R.id.homeFragment,
                         popUpTo = R.id.homeFragment,
-                        popUpToBuilder = {
-                            inclusive = true
-                        }
+                        popUpToBuilder = { inclusive = true }
                     )
                 }
             }
