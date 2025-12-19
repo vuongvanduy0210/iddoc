@@ -15,6 +15,11 @@ class StudentSignUpUseCase @Inject constructor(
 ) : UseCase<SignUpRequest, Result<SignUpResponse>> {
     override fun execute(value: SignUpRequest?): Flow<Result<SignUpResponse>> =
         flowFromSuspend {
-            authRepository.studentSignUp(value!!)
+            authRepository.studentSignUp(value!!, "")
+        }.flowOn(Dispatchers.IO)
+
+    fun execute(value: SignUpRequest, token: String): Flow<Result<SignUpResponse>> =
+        flowFromSuspend {
+            authRepository.studentSignUp(value, token)
         }.flowOn(Dispatchers.IO)
 }

@@ -4,6 +4,7 @@ import com.duyvv.kmadoc.data.dto.request.AdminLoginRequest
 import com.duyvv.kmadoc.data.dto.request.ChangeAdminInfoRequest
 import com.duyvv.kmadoc.data.dto.request.ChangePassRequest
 import com.duyvv.kmadoc.data.dto.request.ChangeStudentInfoRequest
+import com.duyvv.kmadoc.data.dto.request.OTPSignUpRequest
 import com.duyvv.kmadoc.data.dto.request.SignUpRequest
 import com.duyvv.kmadoc.data.dto.request.StudentLoginRequest
 import com.duyvv.kmadoc.data.dto.response.AdminInfoResponse
@@ -20,7 +21,7 @@ interface AuthRepository {
 
     suspend fun adminLogin(request: AdminLoginRequest): Result<LoginResponse>
 
-    suspend fun studentSignUp(request: SignUpRequest): Result<SignUpResponse>
+    suspend fun studentSignUp(request: SignUpRequest, token: String): Result<SignUpResponse>
 
     suspend fun changeStudentInfo(
         studentId: String,
@@ -66,9 +67,12 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun studentSignUp(request: SignUpRequest): Result<SignUpResponse> {
+    override suspend fun studentSignUp(
+        request: SignUpRequest,
+        token: String
+    ): Result<SignUpResponse> {
         return runCatching {
-            managementService.studentSignup(request)
+            managementService.studentSignup(request, token)
         }.mapCatching {
             if (it.message == "Successfull") {
                 it

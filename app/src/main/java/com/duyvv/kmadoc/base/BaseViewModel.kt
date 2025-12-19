@@ -45,7 +45,7 @@ open class BaseViewModel : ViewModel(), BaseMvi {
     final override val mviIntent: SharedFlow<MviIntent>
         get() = _mviIntent.asSharedFlow()
 
-    private val _mviEffect = Channel<MviEffect>(Channel.BUFFERED)
+    private val _mviEffect = Channel<MviEffect>()
     override val mviEffect: Flow<MviEffect>
         get() = _mviEffect.receiveAsFlow()
 

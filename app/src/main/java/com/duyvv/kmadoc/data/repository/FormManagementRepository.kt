@@ -2,6 +2,8 @@ package com.duyvv.kmadoc.data.repository
 
 import com.duyvv.kmadoc.data.dto.request.BaseCreateFormRequest
 import com.duyvv.kmadoc.data.dto.request.GetListFormRequest
+import com.duyvv.kmadoc.data.dto.request.OTPCheckRequest
+import com.duyvv.kmadoc.data.dto.request.OTPSignUpRequest
 import com.duyvv.kmadoc.data.dto.request.StatisticsRequest
 import com.duyvv.kmadoc.data.dto.request.UpdateStatusFormRequest
 import com.duyvv.kmadoc.data.dto.request.UploadFormRequest
@@ -10,11 +12,13 @@ import com.duyvv.kmadoc.data.dto.response.CountFormsResponse
 import com.duyvv.kmadoc.data.dto.response.CreateFormResponse
 import com.duyvv.kmadoc.data.dto.response.FormTypesResponse
 import com.duyvv.kmadoc.data.dto.response.ListFormResponse
+import com.duyvv.kmadoc.data.dto.response.OTPResponse
 import com.duyvv.kmadoc.data.dto.response.StatisticsResponse
 import com.duyvv.kmadoc.data.dto.response.StudentResponse
 import com.duyvv.kmadoc.data.dto.response.UpdateStatusFormResponse
 import com.duyvv.kmadoc.data.remote.service.FormManagementService
 import com.duyvv.kmadoc.util.DEFAULT_ERROR_MESSAGE
+import com.duyvv.kmadoc.util.logd
 import javax.inject.Inject
 
 interface FormManagementRepository {
@@ -53,6 +57,9 @@ interface FormManagementRepository {
 
     suspend fun countForms(): Result<CountFormsResponse>
     suspend fun getListStudents(): Result<StudentResponse>
+
+    suspend fun sendOTPSignUp(request: OTPSignUpRequest): Result<OTPResponse>
+    suspend fun checkOTP(request: OTPCheckRequest): Result<OTPResponse>
 }
 
 class FormManagementRepositoryImpl @Inject constructor(
@@ -193,6 +200,42 @@ class FormManagementRepositoryImpl @Inject constructor(
         }.mapCatching {
             if (it.message == "Successfull") {
                 it
+            } else {
+                throw Exception(it.message ?: DEFAULT_ERROR_MESSAGE)
+            }
+        }
+    }
+
+    override suspend fun sendOTPSignUp(request: OTPSignUpRequest): Result<OTPResponse> {
+        return runCatching {
+            service.sendOTPSignUp(request)
+        }.mapCatching {
+            if (it.message == "Successfull") {
+                return@mapCatching when (it.info?.status) {
+                    0 -> it
+                    1 -> throw Exception("Mã sinh viên đã tồn tại!")
+                    2 -> throw Exception("Email đã tồn tại!")
+                    else -> throw Exception(DEFAULT_ERROR_MESSAGE)
+                }
+            } else {
+                throw Exception(it.message ?: DEFAULT_ERROR_MESSAGE)
+            }
+        }
+    }
+
+    override suspend fun checkOTP(request: OTPCheckRequest): Result<OTPResponse> {
+        return runCatching {
+            service.checkOTP(request)
+        }.mapCatching {
+            logd("checkOTP: $it")
+            if (it.message == "Successfull") {
+                return@mapCatching when (it.info?.status) {
+                    0 -> it
+                    1 -> throw Exception("OTP đã hết hạn, nhấn gửi lại!")
+                    2 -> throw Exception("Sai mã OTP!")
+                    3 -> throw Exception("Bạn nhập sai OTP quá nhiều. Vui lòng thử lại sau!")
+                    else -> throw Exception(DEFAULT_ERROR_MESSAGE)
+                }
             } else {
                 throw Exception(it.message ?: DEFAULT_ERROR_MESSAGE)
             }

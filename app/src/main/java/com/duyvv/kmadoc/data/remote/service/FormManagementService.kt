@@ -1,12 +1,15 @@
 package com.duyvv.kmadoc.data.remote.service
 
+import android.util.Log
 import com.duyvv.kmadoc.data.dto.request.AdminLoginRequest
 import com.duyvv.kmadoc.data.dto.request.BaseCreateFormRequest
 import com.duyvv.kmadoc.data.dto.request.ChangeAdminInfoRequest
 import com.duyvv.kmadoc.data.dto.request.ChangePassRequest
 import com.duyvv.kmadoc.data.dto.request.ChangeStudentInfoRequest
 import com.duyvv.kmadoc.data.dto.request.GetListFormRequest
+import com.duyvv.kmadoc.data.dto.request.OTPCheckRequest
 import com.duyvv.kmadoc.data.dto.request.SignUpRequest
+import com.duyvv.kmadoc.data.dto.request.OTPSignUpRequest
 import com.duyvv.kmadoc.data.dto.request.StatisticsRequest
 import com.duyvv.kmadoc.data.dto.request.StudentLoginRequest
 import com.duyvv.kmadoc.data.dto.request.UpdateStatusFormRequest
@@ -18,6 +21,7 @@ import com.duyvv.kmadoc.data.dto.response.CreateFormResponse
 import com.duyvv.kmadoc.data.dto.response.FormTypesResponse
 import com.duyvv.kmadoc.data.dto.response.ListFormResponse
 import com.duyvv.kmadoc.data.dto.response.LoginResponse
+import com.duyvv.kmadoc.data.dto.response.OTPResponse
 import com.duyvv.kmadoc.data.dto.response.SignUpResponse
 import com.duyvv.kmadoc.data.dto.response.StatisticsResponse
 import com.duyvv.kmadoc.data.dto.response.StudentInfoResponse
@@ -28,6 +32,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.put
@@ -42,8 +47,9 @@ class FormManagementService @Inject constructor(private val client: HttpClient) 
         }.body()
     }
 
-    suspend fun studentSignup(request: SignUpRequest): SignUpResponse {
+    suspend fun studentSignup(request: SignUpRequest, token: String): SignUpResponse {
         return client.post("v1/students/signup") {
+            header("otp-authorization", "Bearer $token")
             setBody(request)
         }.body()
     }
@@ -170,5 +176,18 @@ class FormManagementService @Inject constructor(private val client: HttpClient) 
 
     suspend fun getListStudents(): StudentResponse {
         return client.get("v1/students").body()
+    }
+
+    suspend fun sendOTPSignUp(request: OTPSignUpRequest): OTPResponse {
+        return client.post("v1/otps/create") {
+            setBody(request)
+        }.body()
+    }
+
+    suspend fun checkOTP(request: OTPCheckRequest): OTPResponse {
+        Log.d("TAG", "checkOTP: $request")
+        return client.post("v1/otps/check") {
+            setBody(request)
+        }.body()
     }
 }

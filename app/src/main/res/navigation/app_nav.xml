@@ -40,11 +40,27 @@
         android:name="com.duyvv.kmadoc.ui.camera.crop.CropImageFragment"
         android:label="CropImageFragment"
         tools:layout="@layout/fragment_crop_image" />
+
     <fragment
         android:id="@+id/signInFragment"
-        android:name="com.duyvv.kmadoc.ui.auth.signup.SignInFragment"
+        android:name="com.duyvv.kmadoc.ui.auth.signup.SignUpFragment"
         android:label="SignInFragment"
-        tools:layout="@layout/fragment_sign_in" />
+        tools:layout="@layout/fragment_sign_in">
+
+        <action
+            android:id="@+id/action_signInFragment_to_otpFragment"
+            app:destination="@id/otpFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/otpFragment"
+        android:name="com.duyvv.kmadoc.ui.otp.OtpFragment"
+        android:label="OtpFragment">
+        <argument
+            android:name="email"
+            app:argType="string" />
+    </fragment>
+
     <fragment
         android:id="@+id/listFormFragment"
         android:name="com.duyvv.kmadoc.ui.list_form.ListFormFragment"
