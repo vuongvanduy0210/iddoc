@@ -40,7 +40,7 @@ object SharePreferenceExt {
 
     var lastDomain
         get(): String {
-            return SharePreferences.valueOf("last_domain", "192.168.31.124")
+            return SharePreferences.valueOf("last_domain", "192.168.0.1")
         }
         set(value) {
             SharePreferences.setValue("last_domain", value)

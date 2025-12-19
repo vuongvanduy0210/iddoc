@@ -10,15 +10,16 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import javax.inject.Inject
 
+data class ChangePasswordParams(
+    val request: ChangePassRequest,
+    val otpToken: String
+)
+
 class ChangePasswordUseCase @Inject constructor(
     private val repo: AuthRepository
-) : UseCase<ChangePassRequest, Result<SignUpResponse>> {
-    override fun execute(value: ChangePassRequest?): Flow<Result<SignUpResponse>> {
-        TODO("Not yet implemented")
-    }
-
-    fun execute(userId: String, value: ChangePassRequest?): Flow<Result<SignUpResponse>> =
+) : UseCase<ChangePasswordParams, Result<SignUpResponse>> {
+    override fun execute(value: ChangePasswordParams?): Flow<Result<SignUpResponse>> =
         flowFromSuspend {
-            repo.changePass(userId, value!!)
+            repo.changePass(value!!)
         }.flowOn(Dispatchers.IO)
 }

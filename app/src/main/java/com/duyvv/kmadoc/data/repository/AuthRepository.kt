@@ -2,9 +2,7 @@ package com.duyvv.kmadoc.data.repository
 
 import com.duyvv.kmadoc.data.dto.request.AdminLoginRequest
 import com.duyvv.kmadoc.data.dto.request.ChangeAdminInfoRequest
-import com.duyvv.kmadoc.data.dto.request.ChangePassRequest
 import com.duyvv.kmadoc.data.dto.request.ChangeStudentInfoRequest
-import com.duyvv.kmadoc.data.dto.request.OTPSignUpRequest
 import com.duyvv.kmadoc.data.dto.request.SignUpRequest
 import com.duyvv.kmadoc.data.dto.request.StudentLoginRequest
 import com.duyvv.kmadoc.data.dto.response.AdminInfoResponse
@@ -12,6 +10,7 @@ import com.duyvv.kmadoc.data.dto.response.LoginResponse
 import com.duyvv.kmadoc.data.dto.response.SignUpResponse
 import com.duyvv.kmadoc.data.dto.response.StudentInfoResponse
 import com.duyvv.kmadoc.data.remote.service.FormManagementService
+import com.duyvv.kmadoc.data.usecase.ChangePasswordParams
 import com.duyvv.kmadoc.util.DEFAULT_ERROR_MESSAGE
 import javax.inject.Inject
 
@@ -37,7 +36,7 @@ interface AuthRepository {
 
     suspend fun getAdminInfo(adminId: String): Result<AdminInfoResponse>
 
-    suspend fun changePass(userId: String, request: ChangePassRequest): Result<SignUpResponse>
+    suspend fun changePass(request: ChangePasswordParams): Result<SignUpResponse>
 }
 
 class AuthRepositoryImpl @Inject constructor(
@@ -136,12 +135,9 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun changePass(
-        userId: String,
-        request: ChangePassRequest
-    ): Result<SignUpResponse> {
+    override suspend fun changePass(request: ChangePasswordParams): Result<SignUpResponse> {
         return runCatching {
-            managementService.changePassword(userId, request)
+            managementService.changePassword(request)
         }.mapCatching {
             if (it.message == "Successfull") {
                 it

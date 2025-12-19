@@ -45,21 +45,12 @@
         android:id="@+id/signInFragment"
         android:name="com.duyvv.kmadoc.ui.auth.signup.SignUpFragment"
         android:label="SignInFragment"
-        tools:layout="@layout/fragment_sign_in">
-
-        <action
-            android:id="@+id/action_signInFragment_to_otpFragment"
-            app:destination="@id/otpFragment" />
-    </fragment>
+        tools:layout="@layout/fragment_sign_in" />
 
     <fragment
         android:id="@+id/otpFragment"
         android:name="com.duyvv.kmadoc.ui.otp.OtpFragment"
-        android:label="OtpFragment">
-        <argument
-            android:name="email"
-            app:argType="string" />
-    </fragment>
+        android:label="OtpFragment" />
 
     <fragment
         android:id="@+id/listFormFragment"
@@ -93,5 +84,7 @@
     <fragment
         android:id="@+id/changePassFragment"
         android:name="com.duyvv.kmadoc.ui.changeuserinfo.changepass.ChangePasswordFragment"
-        android:label="ChangePassFragment"/>
+        android:label="ChangePassFragment">
+
+    </fragment>
 </navigation>

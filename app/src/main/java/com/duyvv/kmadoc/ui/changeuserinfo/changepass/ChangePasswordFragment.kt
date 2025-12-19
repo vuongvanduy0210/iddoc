@@ -8,10 +8,13 @@ import android.view.WindowManager
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.duyvv.kmadoc.R
 import com.duyvv.kmadoc.base.BaseNonBindingFragment
 import com.duyvv.kmadoc.base.mvi.MviEffect
 import com.duyvv.kmadoc.ui.changeuserinfo.ChangeInfoContract
+import com.duyvv.kmadoc.ui.otp.OtpFlowType
 import com.duyvv.kmadoc.util.showSuccessDialog
+import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -37,7 +40,7 @@ class ChangePasswordFragment : BaseNonBindingFragment<ChangePasswordViewModel>()
                         findNavController().popBackStack()
                     },
                     onClickApply = {
-                        viewModel.changePass()
+                        viewModel.requestOtpChangePass()
                     }
                 )
             }
@@ -46,10 +49,13 @@ class ChangePasswordFragment : BaseNonBindingFragment<ChangePasswordViewModel>()
 
     override fun handleEffect(effect: MviEffect) {
         when (effect) {
-            ChangeInfoContract.ChangeInfoEffect.ChangePasswordSuccess -> {
-                showSuccessDialog("Đổi mật khẩu thành công") {
-                    findNavController().popBackStack()
+            is ChangeInfoContract.ChangeInfoEffect.SendOTPChangePassSuccess -> {
+                val gson = Gson()
+                val bundle = Bundle().apply {
+                    putString("data_json", gson.toJson(effect.request))
+                    putString("flow_type", OtpFlowType.RESET_PASSWORD.name)
                 }
+                findNavController().navigate(R.id.otpFragment, bundle)
             }
         }
     }

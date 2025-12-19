@@ -1,6 +1,7 @@
 package com.duyvv.kmadoc.ui.auth.login
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -71,7 +72,8 @@ class AuthFragment : BaseNonBindingFragment<AuthViewModel>() {
             is AuthContract.AuthEffect.LoginSuccess -> {
                 effect.response.let {
                     if (!it.info?.accessToken.isNullOrEmpty()) {
-                        SharePreferenceExt.token = it.info?.accessToken ?: ""
+                        Log.d("TAG++++++", "handleEffect: ${it.info.accessToken}")
+                        SharePreferenceExt.token = it.info.accessToken
                         SharePreferenceExt.username = viewModel.userName.value
                         SharePreferenceExt.password = viewModel.password.value
                         Toasty.success(requireContext(), "Đăng nhập thành công").show()

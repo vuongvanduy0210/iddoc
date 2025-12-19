@@ -55,9 +55,9 @@ fun OtpVerificationScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Vui lòng nhập mã xác thực gồm 6 số đã được gửi tới địa chỉ email:",
+                text = "Vui lòng nhập mã xác thực gồm 6 số đã được gửi tới địa chỉ email",
                 textAlign = TextAlign.Center,
-                color = colorResource(R.color.textSecondary), // Hoặc Color.Gray
+                color = colorResource(R.color.textSecondary),
                 fontSize = 14.sp
             )
 

@@ -2,7 +2,9 @@ package com.duyvv.kmadoc.ui.changeuserinfo.changepass
 
 import com.duyvv.kmadoc.base.BaseViewModel
 import com.duyvv.kmadoc.data.dto.request.ChangePassRequest
-import com.duyvv.kmadoc.data.usecase.ChangePasswordUseCase
+import com.duyvv.kmadoc.data.dto.request.OTPChangePassRequest
+import com.duyvv.kmadoc.data.usecase.GetStudentInfoUseCase
+import com.duyvv.kmadoc.data.usecase.SendOTPChangePassUseCase
 import com.duyvv.kmadoc.ui.changeuserinfo.ChangeInfoContract
 import com.duyvv.kmadoc.util.SharePreferenceExt
 import com.duyvv.kmadoc.util.onEachError
@@ -16,7 +18,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ChangePasswordViewModel @Inject constructor(
-    private val changePassUseCase: ChangePasswordUseCase
+    private val sendOTPChangePassUseCase: SendOTPChangePassUseCase,
+    private val getUserInfoUseCase: GetStudentInfoUseCase
 ) : BaseViewModel() {
 
     private val _oldPassword = MutableStateFlow("")
@@ -45,21 +48,36 @@ class ChangePasswordViewModel @Inject constructor(
         _oldPassword.value = pass
     }
 
-    fun changePass() {
+    fun requestOtpChangePass() {
         val userId = SharePreferenceExt.userInfo.userId
-        changePassUseCase.execute(
-            userId,
-            ChangePassRequest(
-                lastPassword = _oldPassword.value,
-                password = _password.value,
-                retypePassword = _confirmPassword.value
-            )
+        showLoading(true)
+        getUserInfoUseCase.execute(
+            userId
         ).onEachError {
             showLoading(false)
             showError(it)
         }.onEach {
             showLoading(false)
-            sendEffect(ChangeInfoContract.ChangeInfoEffect.ChangePasswordSuccess)
+            val otpRequest = OTPChangePassRequest(
+                email = it.info?.email,
+                type = 1,
+                changePassRequest = ChangePassRequest(
+                    studentId = userId,
+                    lastPassword = _oldPassword.value,
+                    password = _password.value,
+                    retypePassword = _confirmPassword.value,
+                )
+            )
+            sendOTPChangePassUseCase.execute(otpRequest)
+                .onEachError {
+                    showLoading(false)
+                    showError(it)
+                }.onEach {
+                    showLoading(false)
+                    sendEffect(ChangeInfoContract.ChangeInfoEffect.SendOTPChangePassSuccess(otpRequest))
+                }
+                .launchIn(viewModelScopeExceptionHandler)
         }.launchIn(viewModelScopeExceptionHandler)
+
     }
 }

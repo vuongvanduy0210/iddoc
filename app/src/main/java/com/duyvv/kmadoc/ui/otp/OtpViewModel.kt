@@ -1,13 +1,18 @@
-// File: com/duyvv/kmadoc/ui/otp/OtpViewModel.kt
 
 package com.duyvv.kmadoc.ui.otp
 
 import androidx.lifecycle.viewModelScope
 import com.duyvv.kmadoc.base.BaseViewModel
 import com.duyvv.kmadoc.base.mvi.MviEffect
+import com.duyvv.kmadoc.data.dto.request.ChangePassRequest
+import com.duyvv.kmadoc.data.dto.request.OTPChangePassRequest
 import com.duyvv.kmadoc.data.dto.request.OTPCheckRequest
+import com.duyvv.kmadoc.data.dto.request.OTPSignUpRequest
 import com.duyvv.kmadoc.data.dto.request.SignUpRequest
+import com.duyvv.kmadoc.data.usecase.ChangePasswordParams
+import com.duyvv.kmadoc.data.usecase.ChangePasswordUseCase
 import com.duyvv.kmadoc.data.usecase.CheckOTPUseCase
+import com.duyvv.kmadoc.data.usecase.SendOTPChangePassUseCase
 import com.duyvv.kmadoc.data.usecase.SendOTPSignUpUseCase
 import com.duyvv.kmadoc.data.usecase.StudentSignUpUseCase
 import com.duyvv.kmadoc.util.onEachError
@@ -24,7 +29,9 @@ import javax.inject.Inject
 @HiltViewModel
 class OtpViewModel @Inject constructor(
     private val sendOTPSignUpUseCase: SendOTPSignUpUseCase,
+    private val sendOTPChangePassUseCase: SendOTPChangePassUseCase,
     private val studentSignUpUseCase: StudentSignUpUseCase,
+    private val changePasswordUseCase: ChangePasswordUseCase,
     private val checkOTPUseCase: CheckOTPUseCase
 ) : BaseViewModel() {
 
@@ -39,15 +46,23 @@ class OtpViewModel @Inject constructor(
 
     private var timerJob: Job? = null
 
+    private var currentFlow: OtpFlowType = OtpFlowType.SIGN_UP
+
     private var cachedSignUpRequest: SignUpRequest? = null
+    private var cachedResetRequest: OTPChangePassRequest? = null
 
     init {
         startTimer()
     }
 
-    // Hàm này được gọi từ Fragment khi nhận dữ liệu arguments
-    fun setSignUpData(request: SignUpRequest) {
+    fun initSignUpData(request: SignUpRequest) {
+        this.currentFlow = OtpFlowType.SIGN_UP
         this.cachedSignUpRequest = request
+    }
+
+    fun initResetPasswordData(request: OTPChangePassRequest) {
+        this.currentFlow = OtpFlowType.RESET_PASSWORD
+        this.cachedResetRequest = request
     }
 
     fun updateOtpCode(code: String) {
@@ -64,24 +79,34 @@ class OtpViewModel @Inject constructor(
         }
 
         showLoading(true)
-
-        // BƯỚC 1: CHECK OTP
+        val otpType = if (currentFlow == OtpFlowType.SIGN_UP) 0 else 1
         checkOTPUseCase.execute(
             OTPCheckRequest(
-                email = cachedSignUpRequest?.email,
+                email = email,
                 otp = currentOtp,
-                type = 0
+                type = otpType
             )
         ).onEachError {
             showLoading(false)
             showError(it)
         }.onEach { result ->
             val otpToken = result.info?.otpAuthToken
-            if (!otpToken.isNullOrEmpty() && cachedSignUpRequest != null) {
-                performSignUp(cachedSignUpRequest!!, otpToken)
-            } else {
+            if (otpToken.isNullOrEmpty()) {
                 showLoading(false)
-                showError(Throwable("Xác thực thất bại: Không tìm thấy Token hoặc dữ liệu đăng ký"))
+                showError(Throwable("Xác thực thất bại: Token không hợp lệ"))
+                return@onEach
+            }
+            when (currentFlow) {
+                OtpFlowType.SIGN_UP -> {
+                    if (cachedSignUpRequest != null) {
+                        performSignUp(cachedSignUpRequest!!, otpToken)
+                    }
+                }
+                OtpFlowType.RESET_PASSWORD -> {
+                    if (cachedResetRequest != null) {
+                        performResetPassword(cachedResetRequest!!, otpToken)
+                    }
+                }
             }
         }.launchIn(viewModelScopeExceptionHandler)
     }
@@ -92,18 +117,64 @@ class OtpViewModel @Inject constructor(
                 showLoading(false)
                 showError(it)
             }
-            .onEach { result ->
+            .onEach {
                 showLoading(false)
                 sendEffect(OTPEffect.SignUpSuccess)
             }
             .launchIn(viewModelScopeExceptionHandler)
     }
 
-    fun resendOtp(email: String) {
-        // Logic gửi lại OTP (giữ nguyên hoặc implement thêm API call)
+    private fun performResetPassword(request: OTPChangePassRequest, token: String) {
+        val params = ChangePasswordParams(request.changePassRequest!!, token)
+        changePasswordUseCase.execute(params)
+            .onEachError {
+                showLoading(false)
+                showError(it)
+            }
+            .onEach {
+                showLoading(false)
+                sendEffect(OTPEffect.ChangePassSuccess)
+            }
+            .launchIn(viewModelScopeExceptionHandler)
+    }
 
-        viewModelScope.launch {
-            startTimer()
+    private fun requestOtpChangePass() {
+        val request = cachedResetRequest ?: return
+        val otpRequest = OTPChangePassRequest(
+            email = request.email,
+            type = 1,
+            changePassRequest = request.changePassRequest!!
+        )
+        sendOTPChangePassUseCase.execute(otpRequest)
+            .onEachError {
+                showError(it)
+            }
+            .launchIn(viewModelScopeExceptionHandler)
+        startTimer()
+    }
+
+    // Gửi OTP cho luồng Sign Up (nếu người dùng bấm Gửi lại)
+    private fun requestOtpSignUp(email: String) {
+        val request = cachedSignUpRequest ?: return
+
+        val otpRequest = OTPSignUpRequest(
+            email = email,
+            type = 0,
+            signUpRequest = request // Đây là SignUpRequest
+        )
+
+        sendOTPSignUpUseCase.execute(otpRequest)
+            .onEachError { showError(it) }
+            .launchIn(viewModelScopeExceptionHandler)
+
+        startTimer()
+    }
+
+    fun resendOtp(email: String) {
+        if (currentFlow == OtpFlowType.SIGN_UP) {
+            requestOtpSignUp(email)
+        } else {
+            requestOtpChangePass()
         }
     }
 
@@ -123,4 +194,5 @@ class OtpViewModel @Inject constructor(
 
 sealed interface OTPEffect : MviEffect {
     object SignUpSuccess : OTPEffect
+    object ChangePassSuccess : OTPEffect
 }

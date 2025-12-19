@@ -20,5 +20,7 @@ data class StudentInfoDTO(
     @SerializedName("studentId")
     val studentId: String? = null,
     @SerializedName("username")
-    val username: String? = null
+    val username: String? = null,
+    @SerializedName("email")
+    val email: String? = null
 )

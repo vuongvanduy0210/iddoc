@@ -4,9 +4,9 @@ import android.util.Log
 import com.duyvv.kmadoc.data.dto.request.AdminLoginRequest
 import com.duyvv.kmadoc.data.dto.request.BaseCreateFormRequest
 import com.duyvv.kmadoc.data.dto.request.ChangeAdminInfoRequest
-import com.duyvv.kmadoc.data.dto.request.ChangePassRequest
 import com.duyvv.kmadoc.data.dto.request.ChangeStudentInfoRequest
 import com.duyvv.kmadoc.data.dto.request.GetListFormRequest
+import com.duyvv.kmadoc.data.dto.request.OTPChangePassRequest
 import com.duyvv.kmadoc.data.dto.request.OTPCheckRequest
 import com.duyvv.kmadoc.data.dto.request.SignUpRequest
 import com.duyvv.kmadoc.data.dto.request.OTPSignUpRequest
@@ -27,7 +27,7 @@ import com.duyvv.kmadoc.data.dto.response.StatisticsResponse
 import com.duyvv.kmadoc.data.dto.response.StudentInfoResponse
 import com.duyvv.kmadoc.data.dto.response.StudentResponse
 import com.duyvv.kmadoc.data.dto.response.UpdateStatusFormResponse
-import com.duyvv.kmadoc.util.SharePreferenceExt
+import com.duyvv.kmadoc.data.usecase.ChangePasswordParams
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
@@ -83,14 +83,10 @@ class FormManagementService @Inject constructor(private val client: HttpClient) 
         return client.get("v1/admins/$adminId").body()
     }
 
-    suspend fun changePassword(userId: String, request: ChangePassRequest): SignUpResponse {
-        val url = if (SharePreferenceExt.isAdminAccount) {
-            "v1/admins/$userId"
-        } else {
-            "v1/students/$userId"
-        }
-        return client.put(url) {
-            setBody(request)
+    suspend fun changePassword(param: ChangePasswordParams): SignUpResponse {
+        return client.post("v1/students/resetPassword") {
+            header("otp-authorization", "Bearer ${param.otpToken}")
+            setBody(param.request)
         }.body()
     }
 
@@ -187,6 +183,12 @@ class FormManagementService @Inject constructor(private val client: HttpClient) 
     suspend fun checkOTP(request: OTPCheckRequest): OTPResponse {
         Log.d("TAG", "checkOTP: $request")
         return client.post("v1/otps/check") {
+            setBody(request)
+        }.body()
+    }
+
+    suspend fun sendOTPChangePass(request: OTPChangePassRequest): OTPResponse {
+        return client.post("v1/otps/create") {
             setBody(request)
         }.body()
     }

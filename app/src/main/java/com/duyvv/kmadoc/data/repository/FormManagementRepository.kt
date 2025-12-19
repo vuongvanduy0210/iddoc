@@ -2,6 +2,7 @@ package com.duyvv.kmadoc.data.repository
 
 import com.duyvv.kmadoc.data.dto.request.BaseCreateFormRequest
 import com.duyvv.kmadoc.data.dto.request.GetListFormRequest
+import com.duyvv.kmadoc.data.dto.request.OTPChangePassRequest
 import com.duyvv.kmadoc.data.dto.request.OTPCheckRequest
 import com.duyvv.kmadoc.data.dto.request.OTPSignUpRequest
 import com.duyvv.kmadoc.data.dto.request.StatisticsRequest
@@ -60,6 +61,7 @@ interface FormManagementRepository {
 
     suspend fun sendOTPSignUp(request: OTPSignUpRequest): Result<OTPResponse>
     suspend fun checkOTP(request: OTPCheckRequest): Result<OTPResponse>
+    suspend fun sendOTPChangePass(request: OTPChangePassRequest): Result<OTPResponse>
 }
 
 class FormManagementRepositoryImpl @Inject constructor(
@@ -234,6 +236,21 @@ class FormManagementRepositoryImpl @Inject constructor(
                     1 -> throw Exception("OTP đã hết hạn, nhấn gửi lại!")
                     2 -> throw Exception("Sai mã OTP!")
                     3 -> throw Exception("Bạn nhập sai OTP quá nhiều. Vui lòng thử lại sau!")
+                    else -> throw Exception(DEFAULT_ERROR_MESSAGE)
+                }
+            } else {
+                throw Exception(it.message ?: DEFAULT_ERROR_MESSAGE)
+            }
+        }
+    }
+
+    override suspend fun sendOTPChangePass(request: OTPChangePassRequest): Result<OTPResponse> {
+        return runCatching {
+            service.sendOTPChangePass(request)
+        }.mapCatching {
+            if (it.message == "Successfull") {
+                return@mapCatching when (it.info?.status) {
+                    0 -> it
                     else -> throw Exception(DEFAULT_ERROR_MESSAGE)
                 }
             } else {

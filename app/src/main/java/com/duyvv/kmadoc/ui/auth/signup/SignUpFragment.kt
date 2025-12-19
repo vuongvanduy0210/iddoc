@@ -12,6 +12,7 @@ import com.duyvv.kmadoc.R
 import com.duyvv.kmadoc.base.BaseNonBindingFragment
 import com.duyvv.kmadoc.base.mvi.MviEffect
 import com.duyvv.kmadoc.data.dto.request.SignUpRequest
+import com.duyvv.kmadoc.ui.otp.OtpFlowType
 import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import es.dmoral.toasty.Toasty
@@ -61,10 +62,11 @@ class SignUpFragment : BaseNonBindingFragment<SignUpViewModel>() {
     private fun navigateToOtpScreen(signUpRequest: SignUpRequest) {
         val gson = Gson()
         val bundle = Bundle().apply {
-            putString("sign_up_data", gson.toJson(signUpRequest))
+            putString("data_json", gson.toJson(signUpRequest))
+            putString("flow_type", OtpFlowType.SIGN_UP.name)
         }
         try {
-            findNavController().navigate(R.id.action_signInFragment_to_otpFragment, bundle)
+            findNavController().navigate(R.id.otpFragment, bundle)
         } catch (e: Exception) {
             Toasty.error(requireContext(), "Lỗi chuyển màn hình: ${e.message}").show()
             e.printStackTrace()
