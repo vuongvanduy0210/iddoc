@@ -70,6 +70,7 @@ import androidx.navigation.fragment.findNavController
 import com.duyvv.kmadoc.R
 import com.duyvv.kmadoc.data.model.Student
 import com.duyvv.kmadoc.ui.student.StudentDetailFragment.Companion.ARG_STUDENT
+import com.duyvv.kmadoc.ui.student.changeinfo.EditStudentFragment
 import com.duyvv.kmadoc.util.nonAimClickable
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
@@ -84,6 +85,20 @@ class StudentListFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+
+        findNavController().currentBackStackEntry?.savedStateHandle?.getLiveData<Boolean>(
+            EditStudentFragment.KEY_REFRESH_LIST
+        )
+            ?.observe(viewLifecycleOwner) { shouldRefresh ->
+                if (shouldRefresh) {
+                    viewModel.getStudentList()
+                    findNavController().currentBackStackEntry?.savedStateHandle?.remove<Boolean>(
+                        EditStudentFragment.KEY_REFRESH_LIST
+                    )
+                }
+            }
+        // ---------------------
+
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {

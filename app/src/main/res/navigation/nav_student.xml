@@ -26,4 +26,8 @@
             android:name="arg_student"
             app:argType="com.duyvv.kmadoc.data.model.Student" />
     </fragment>
+    <fragment
+        android:id="@+id/editStudentFragment"
+        android:name="com.duyvv.kmadoc.ui.student.changeinfo.EditStudentFragment"
+        android:label="EditStudentFragment" />
 </navigation>

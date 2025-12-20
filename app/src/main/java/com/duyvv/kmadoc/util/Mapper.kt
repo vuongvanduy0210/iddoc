@@ -272,7 +272,12 @@ fun StudentDTO.toDomainModel(): Student {
         studentId = this.studentId ?: "",
         username = this.username ?: "",
         createdAt = this.createdAt ?: "",
-        deletedAt = this.deletedAt
+        deletedAt = this.deletedAt,
+        email = this.email ?: "",
+        className = this.className ?: "",
+        phoneNumber = this.phoneNumber ?: "",
+        birthPlace = this.birthPlace ?: "",
+        gender = this.gender ?: 0
     )
 }
 

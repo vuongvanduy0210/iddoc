@@ -25,20 +25,20 @@ class SettingFragment : BaseFragment<FragmentSettingBinding, AuthViewModel>(
     }
 
     private fun handleClickItem(position: Int, item: SettingsAction) {
-        when (position) {
-            0 -> {
+        when (item.id) {
+            1 -> {
                 navigate(R.id.changeInfoFragment)
             }
 
-            1 -> {
+            2 -> {
                 navigate(R.id.changePassFragment)
             }
 
-            2 -> {
+            3 -> {
                 navigate(R.id.fragmentConfigDomain)
             }
 
-            3 -> {
+            4 -> {
                 SharePreferenceExt.password = ""
                 SharePreferenceExt.token = ""
 
@@ -68,14 +68,14 @@ class SettingFragment : BaseFragment<FragmentSettingBinding, AuthViewModel>(
         binding.rcvItem.apply {
             adapter = actionAdapter
         }
-        actionAdapter.submitList(
-            listOf(
-                SettingsAction(R.drawable.ic_user, "Quản lý thông tin cá nhân"),
-                SettingsAction(R.drawable.ic_password_bold, "Đổi mật khẩu"),
-                SettingsAction(R.drawable.ic_key_manage, "Quản lý domain"),
-                SettingsAction(R.drawable.ic_exit, "Đăng xuất"),
-            )
-        )
+        val list = mutableListOf<SettingsAction>()
+        list.add(SettingsAction(1, R.drawable.ic_user, "Quản lý thông tin cá nhân"))
+        if (!SharePreferenceExt.isAdminAccount) {
+            list.add(SettingsAction(2, R.drawable.ic_password_bold, "Đổi mật khẩu"))
+        }
+        list.add(SettingsAction(3, R.drawable.ic_key_manage, "Quản lý domain"))
+        list.add(SettingsAction(4, R.drawable.ic_exit, "Đăng xuất"))
+        actionAdapter.submitList(list)
     }
 
     override fun addAction() {

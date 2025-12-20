@@ -47,14 +47,24 @@ data class FieldDTO(
 )
 
 data class StudentDTO(
+    @SerializedName("birthPlace")
+    val birthPlace: String? = null,
+    @SerializedName("class")
+    val className: String? = null,
+    @SerializedName("createdAt")
+    val createdAt: String? = null,
+    @SerializedName("deletedAt")
+    val deletedAt: String? = null,
+    @SerializedName("email")
+    val email: String? = null,
+    @SerializedName("gender")
+    val gender: Int? = null,
+    @SerializedName("phoneNumber")
+    val phoneNumber: String? = null,
     @SerializedName("studentCode")
     val studentCode: String? = null,
     @SerializedName("studentId")
     val studentId: String? = null,
     @SerializedName("username")
     val username: String? = null,
-    @SerializedName("createdAt")
-    val createdAt: String? = null,
-    @SerializedName("deletedAt")
-    val deletedAt: String? = null,
 )

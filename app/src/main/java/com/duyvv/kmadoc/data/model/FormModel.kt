@@ -28,6 +28,11 @@ data class Student(
     val studentId: String = "",
     val username: String = "",
     val createdAt: String = "",
+    val email: String = "",
+    val className: String = "",
+    val phoneNumber: String = "",
+    val birthPlace: String = "",
+    val gender: Int = 0,
     val deletedAt: String? = null
 ) : Serializable
 

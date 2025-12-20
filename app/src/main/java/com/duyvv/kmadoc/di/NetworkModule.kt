@@ -19,8 +19,12 @@ import io.ktor.client.request.header
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.gson.gson
+import java.security.cert.X509Certificate
 import javax.inject.Qualifier
 import javax.inject.Singleton
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManager
+import javax.net.ssl.X509TrustManager
 
 
 @Module
@@ -31,22 +35,27 @@ object NetworkModule {
     @Provides
     @FormManagementClient
     fun provideFormManagementHttpClient(): HttpClient {
-        return HttpClient(Android) {
+        return HttpClient(OkHttp) {
+            engine {
+                val sslContext = trustAllSslContext()
+                val trustManager = sslContext.trustManagers[0] as X509TrustManager
+
+                config {
+                    sslSocketFactory(sslContext.socketFactory, trustManager)
+                    hostnameVerifier { _, _ -> true }
+                }
+            }
+
             install(ContentNegotiation) {
                 gson()
             }
 
             install(Logging) {
                 level = LogLevel.ALL
-                logger = object : Logger {
-                    override fun log(message: String) {
-                        println("HTTP Client: $message")
-                    }
-                }
             }
 
             defaultRequest {
-                url("http://${SharePreferenceExt.lastDomain}:4000/")
+                url("https://${SharePreferenceExt.lastDomain}:3443/")
                 header("Authorization", "Bearer ${SharePreferenceExt.token}")
                 contentType(ContentType.Application.Json)
             }
@@ -92,6 +101,31 @@ object NetworkModule {
     fun provideOCRService(@OCRClient client: HttpClient): OCRService {
         return OCRService(client)
     }
+
+    private fun trustAllSslContext(): SSLContext {
+        val trustAllCerts = arrayOf<TrustManager>(
+            object : X509TrustManager {
+                override fun checkClientTrusted(
+                    chain: Array<X509Certificate>,
+                    authType: String
+                ) {
+                }
+
+                override fun checkServerTrusted(
+                    chain: Array<X509Certificate>,
+                    authType: String
+                ) {
+                }
+
+                override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
+            }
+        )
+
+        return SSLContext.getInstance("SSL").apply {
+            init(null, trustAllCerts, SecureRandom())
+        }
+    }
+
 }
 
 @Qualifier
