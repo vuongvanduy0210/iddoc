@@ -87,7 +87,6 @@ object NetworkModule {
     }
 
 
-    @Singleton
     @Provides
     @AuthClient
     fun provideFormManagementHttpClient(tokenProvider: TokenProvider): HttpClient {
@@ -160,8 +159,9 @@ object NetworkModule {
                     refreshTokens {
                         try {
                             val refreshToken = oldTokens?.refreshToken ?: return@refreshTokens null
+                            val path = if (SharePreferenceExt.isAdminAccount) "admins" else "students"
                             val response =
-                                client.post("https://${SharePreferenceExt.lastDomain}:3443/v1/students/refresh") {
+                                client.post("https://${SharePreferenceExt.lastDomain}:3443/v1/$path/refresh") {
                                     setBody(mapOf("refreshToken" to refreshToken))
                                     markAsRefreshTokenRequest() // Đánh dấu đây là request refresh để tránh loop
                                 }
