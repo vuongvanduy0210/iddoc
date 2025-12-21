@@ -5,7 +5,9 @@ import com.duyvv.kmadoc.data.dto.request.AdminLoginRequest
 import com.duyvv.kmadoc.data.dto.request.BaseCreateFormRequest
 import com.duyvv.kmadoc.data.dto.request.ChangeAdminInfoRequest
 import com.duyvv.kmadoc.data.dto.request.ChangeStudentInfoRequest
+import com.duyvv.kmadoc.data.dto.request.CheckLockStudentRequest
 import com.duyvv.kmadoc.data.dto.request.GetListFormRequest
+import com.duyvv.kmadoc.data.dto.request.LockStudentRequest
 import com.duyvv.kmadoc.data.dto.request.OTPChangePassRequest
 import com.duyvv.kmadoc.data.dto.request.OTPCheckRequest
 import com.duyvv.kmadoc.data.dto.request.SignUpRequest
@@ -16,10 +18,12 @@ import com.duyvv.kmadoc.data.dto.request.UpdateStatusFormRequest
 import com.duyvv.kmadoc.data.dto.request.UploadFormRequest
 import com.duyvv.kmadoc.data.dto.response.AdminInfoResponse
 import com.duyvv.kmadoc.data.dto.response.BaseCRUDFormResponse
+import com.duyvv.kmadoc.data.dto.response.CheckLockStatusResponse
 import com.duyvv.kmadoc.data.dto.response.CountFormsResponse
 import com.duyvv.kmadoc.data.dto.response.CreateFormResponse
 import com.duyvv.kmadoc.data.dto.response.FormTypesResponse
 import com.duyvv.kmadoc.data.dto.response.ListFormResponse
+import com.duyvv.kmadoc.data.dto.response.LockStudentResponse
 import com.duyvv.kmadoc.data.dto.response.LoginResponse
 import com.duyvv.kmadoc.data.dto.response.OTPResponse
 import com.duyvv.kmadoc.data.dto.response.SignUpResponse
@@ -189,6 +193,18 @@ class FormManagementService @Inject constructor(private val client: HttpClient) 
 
     suspend fun sendOTPChangePass(request: OTPChangePassRequest): OTPResponse {
         return client.post("v1/otps/create") {
+            setBody(request)
+        }.body()
+    }
+
+    suspend fun updateLockStatus(request: LockStudentRequest): LockStudentResponse {
+        return client.post("v1/students/updateLockStatus") {
+            setBody(request)
+        }.body()
+    }
+
+    suspend fun checkLockStatus(request: CheckLockStudentRequest): CheckLockStatusResponse {
+        return client.post("v1/students/checkLockStatus") {
             setBody(request)
         }.body()
     }

@@ -33,7 +33,7 @@ class HomeViewModel @Inject constructor(
         countFormsUseCase.execute()
             .onEachError {
                 showLoading(false)
-//                showError(it)
+                showError(it)
             }.onEach { response ->
                 showLoading(false)
                 _countForms.value = response.data?.totalForms ?: 0

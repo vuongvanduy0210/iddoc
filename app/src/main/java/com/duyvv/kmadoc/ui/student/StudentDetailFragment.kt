@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,10 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -40,6 +45,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,10 +60,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.fragment.findNavController
 import com.duyvv.kmadoc.R
 import com.duyvv.kmadoc.base.BaseNonBindingFragment
+import com.duyvv.kmadoc.base.mvi.MviEffect
 import com.duyvv.kmadoc.data.model.Student
 import com.duyvv.kmadoc.ui.student.changeinfo.EditStudentFragment
 import com.duyvv.kmadoc.util.DateTimeExt
+import com.duyvv.kmadoc.util.SharePreferenceExt
 import dagger.hilt.android.AndroidEntryPoint
+import es.dmoral.toasty.Toasty
 
 @AndroidEntryPoint
 class StudentDetailFragment :
@@ -74,6 +83,7 @@ class StudentDetailFragment :
                 viewModel.setInitialData(studentArg)
             }
         }
+        viewModel.checkLockStatus()
 
         // 2. Lắng nghe tín hiệu từ màn Edit trả về
         findNavController().currentBackStackEntry?.savedStateHandle?.getLiveData<Boolean>(
@@ -92,13 +102,26 @@ class StudentDetailFragment :
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 val studentState = viewModel.studentState.collectAsStateWithLifecycle().value
+                val lockStatus by viewModel.studentLockStatus.collectAsStateWithLifecycle()
                 studentState?.let { data ->
                     StudentDetailScreen(
-                        student = data, // Dùng data từ ViewModel
+                        student = data,
+                        isLock = lockStatus,
                         onBackClick = { findNavController().navigateUp() },
-                        onEditClick = { navigateToEdit(data) }
+                        onEditClick = { navigateToEdit(data) },
+                        onLockClick = { viewModel.updateLockStatus(data.studentId, true) },
+                        onUnlockClick = { viewModel.updateLockStatus(data.studentId, false) }
                     )
                 }
+            }
+        }
+    }
+
+    override fun handleEffect(effect: MviEffect) {
+        when (effect) {
+            is StudentDetailEffect.UpdateLockStatusSuccess -> {
+                Toasty.success(requireContext(), "Cập nhật trạng thái khóa thành công").show()
+                viewModel.checkLockStatus()
             }
         }
     }
@@ -117,8 +140,11 @@ class StudentDetailFragment :
 @Composable
 fun StudentDetailScreen(
     student: Student,
+    isLock: Boolean?,
     onBackClick: () -> Unit,
-    onEditClick: () -> Unit
+    onEditClick: () -> Unit,
+    onLockClick: () -> Unit,   // [MỚI]
+    onUnlockClick: () -> Unit  // [MỚI]
 ) {
     val scrollState = rememberScrollState()
 
@@ -221,7 +247,50 @@ fun StudentDetailScreen(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(50.dp))
+                Spacer(modifier = Modifier.height(20.dp))
+                if (isLock != null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        if (!isLock) {
+                            Button(
+                                onClick = onLockClick,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(50.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(Icons.Default.Lock, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Khóa tài khoản")
+                            }
+                        } else {
+                            Button(
+                                onClick = onUnlockClick,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(50.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(
+                                        0xFF4CAF50
+                                    )
+                                ), // Màu xanh lá
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(Icons.Default.LockOpen, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Mở khóa")
+                            }
+                        }
+                    }
+                }
+
+
+                Spacer(modifier = Modifier.height(20.dp))
             }
 
             // Nút Back (Góc trái trên)

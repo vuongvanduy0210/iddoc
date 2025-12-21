@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import com.duyvv.kmadoc.data.model.UserInfo
 import com.google.gson.Gson
 
-
 object SharePreferenceExt {
     var username: String
         get() = SharePreferences.valueOf("user_name", "")
@@ -32,7 +31,11 @@ object SharePreferenceExt {
 
     var userInfo
         get(): UserInfo {
-            return token.toUserInfo()
+            return try {
+                token.toUserInfo()
+            } catch (e: Exception) {
+                UserInfo() // Trả về object rỗng nếu parse lỗi
+            }
         }
         set(value) {
 
@@ -56,7 +59,7 @@ object SharePreferenceExt {
         lateinit var preferences: SharedPreferences
             private set
 
-        private var initialed: Boolean = false
+        var initialed: Boolean = false
 
         @JvmStatic
         fun init(context: Context) {
@@ -71,74 +74,89 @@ object SharePreferenceExt {
         }
 
         inline fun <reified T> valueOf(key: String, defaultValue: T): T {
-            when (defaultValue) {
-                is Boolean -> {
-                    return preferences.getBoolean(key, defaultValue) as T
-                }
+            return try {
+                if (!initialed) return defaultValue
 
-                is Int -> {
-                    return preferences.getInt(key, defaultValue) as T
-                }
+                when (defaultValue) {
+                    is Boolean -> {
+                        preferences.getBoolean(key, defaultValue) as T
+                    }
 
-                is Float -> {
-                    return preferences.getFloat(key, defaultValue) as T
-                }
+                    is Int -> {
+                        preferences.getInt(key, defaultValue) as T
+                    }
 
-                is Long -> {
-                    return preferences.getLong(key, defaultValue) as T
-                }
+                    is Float -> {
+                        preferences.getFloat(key, defaultValue) as T
+                    }
 
-                is String -> {
-                    return preferences.getString(key, defaultValue) as T
-                }
+                    is Long -> {
+                        preferences.getLong(key, defaultValue) as T
+                    }
 
-                else -> {
+                    is String -> {
+                        preferences.getString(key, defaultValue) as T
+                    }
 
-                    val json = preferences.getString(key, "")
-                    if (json!!.isBlank()) return defaultValue
-                    return Gson().fromJson(json, T::class.java)
+                    else -> {
+                        val json = preferences.getString(key, "")
+                        if (json.isNullOrBlank()) return defaultValue
+                        try {
+                            Gson().fromJson(json, T::class.java) ?: defaultValue
+                        } catch (e: Exception) {
+                            defaultValue
+                        }
+                    }
                 }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                defaultValue
             }
         }
 
-
         inline fun <reified T> setValue(key: String, value: T) {
-            when (value) {
-                is Boolean -> {
-                    preferences.edit {
-                        it.putBoolean(key, value)
-                    }
-                }
+            try {
+                if (!initialed) return
 
-                is Int -> {
-                    preferences.edit {
-                        it.putInt(key, value)
+                when (value) {
+                    is Boolean -> {
+                        preferences.edit {
+                            it.putBoolean(key, value)
+                        }
                     }
-                }
 
-                is Float -> {
-                    preferences.edit {
-                        it.putFloat(key, value)
+                    is Int -> {
+                        preferences.edit {
+                            it.putInt(key, value)
+                        }
                     }
-                }
 
-                is Long -> {
-                    preferences.edit {
-                        it.putLong(key, value)
+                    is Float -> {
+                        preferences.edit {
+                            it.putFloat(key, value)
+                        }
                     }
-                }
 
-                is String -> {
-                    preferences.edit {
-                        it.putString(key, value)
+                    is Long -> {
+                        preferences.edit {
+                            it.putLong(key, value)
+                        }
                     }
-                }
 
-                else -> {
-                    preferences.edit {
-                        it.putString(key, Gson().toJson(value))
+                    is String -> {
+                        preferences.edit {
+                            it.putString(key, value)
+                        }
+                    }
+
+                    else -> {
+                        preferences.edit {
+                            it.putString(key, Gson().toJson(value))
+                        }
                     }
                 }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }

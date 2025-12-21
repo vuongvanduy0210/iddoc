@@ -1,7 +1,9 @@
 package com.duyvv.kmadoc.di
 
+import android.util.Log
 import com.duyvv.kmadoc.data.remote.service.FormManagementService
 import com.duyvv.kmadoc.data.remote.service.OCRService
+import com.duyvv.kmadoc.util.AuthEventManager
 import com.duyvv.kmadoc.util.SharePreferenceExt
 import dagger.Module
 import dagger.Provides
@@ -20,6 +22,7 @@ import io.ktor.client.request.header
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.gson.gson
+import okhttp3.Interceptor
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
 import javax.inject.Qualifier
@@ -38,12 +41,48 @@ object NetworkModule {
     fun provideFormManagementHttpClient(): HttpClient {
         return HttpClient(OkHttp) {
             engine {
-                // CẤU HÌNH BYPASS SSL (UNSAFE) TẠI ĐÂY
                 config {
-                    // 1. Tạo TrustManager tin tưởng mọi chứng chỉ
+                    addInterceptor(Interceptor { chain ->
+                        val request = chain.request()
+                        val response = chain.proceed(request)
+
+                        // Kiểm tra mã lỗi 423
+                        if (response.code == 423) {
+                            Log.d("TAG", "OkHttp Interceptor: Bắt được 423 Locked")
+
+                            try {
+                                // Sử dụng peekBody để đọc nội dung mà không làm hỏng luồng dữ liệu (không consume response)
+                                // Đọc tối đa 1MB text để check message
+                                val errorBody = response.peekBody(1024 * 1024).string()
+
+                                Log.d("TAG", "Error Body: $errorBody")
+
+                                if (errorBody.contains("Account is locked! please contact admin to unlock.")) {
+                                    Log.d("TAG", "Triggering Logout...")
+
+                                    // Thực hiện logout
+                                    AuthEventManager.triggerLogout()
+                                }
+                            } catch (e: Exception) {
+                                Log.e("TAG", "Lỗi đọc body trong Interceptor: ${e.message}")
+                                e.printStackTrace()
+                            }
+                        }
+                        response
+                    })
                     val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
-                        override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
-                        override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
+                        override fun checkClientTrusted(
+                            chain: Array<out X509Certificate>?,
+                            authType: String?
+                        ) {
+                        }
+
+                        override fun checkServerTrusted(
+                            chain: Array<out X509Certificate>?,
+                            authType: String?
+                        ) {
+                        }
+
                         override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
                     })
                     val sslContext = SSLContext.getInstance("SSL")

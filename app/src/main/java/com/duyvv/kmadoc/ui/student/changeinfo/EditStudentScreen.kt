@@ -1,4 +1,4 @@
-package com.duyvv.kmadoc.ui.student.edit
+package com.duyvv.kmadoc.ui.student.changeinfo
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.duyvv.kmadoc.ui.component.BaseButton
 import com.duyvv.kmadoc.ui.component.BaseHeaderView
+import com.duyvv.kmadoc.ui.student.edit.EditStudentViewModel
 
 @Composable
 fun EditStudentScreen(
@@ -132,7 +133,7 @@ fun EditStudentScreen(
                 text = "Lưu thay đổi",
                 onClickButton = { viewModel.updateStudent() },
                 enabled = isFormValid,
-                modifier = Modifier.height(56.dp)
+                modifier = Modifier.height(60.dp)
             )
 
             Spacer(modifier = Modifier.height(32.dp))

@@ -1,18 +1,25 @@
 package com.duyvv.kmadoc.ui.home
 
+import android.content.Intent
 import androidx.core.os.bundleOf
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.navOptions
 import androidx.navigation.ui.setupWithNavController
 import com.duyvv.kmadoc.R
 import com.duyvv.kmadoc.base.BaseActivity
 import com.duyvv.kmadoc.databinding.ActivityMainBinding
+import com.duyvv.kmadoc.util.AuthEventManager
 import com.duyvv.kmadoc.util.SharePreferenceExt
 import com.duyvv.kmadoc.util.animateViewFromBottom
 import com.duyvv.kmadoc.util.gone
 import com.duyvv.kmadoc.util.hideViewToTop
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.mapLatest
 
 @AndroidEntryPoint
 class MainActivity : BaseActivity<ActivityMainBinding>() {
@@ -22,8 +29,13 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private var isShowBottomNav: Boolean? = null
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     override fun initView() {
         super.initView()
+        AuthEventManager.logoutEvent.mapLatest {
+            forceLogout()
+        }.launchIn(lifecycleScope)
+
         val navHostFragment =
             supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment?
         navController = navHostFragment!!.navController
@@ -37,6 +49,16 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         }
         navController.setGraph(graph, null)
         binding.bottomNav.setupWithNavController(navController)
+    }
+
+    private fun forceLogout() {
+        val intent = Intent(this, MainActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        finishAffinity()
+        SharePreferenceExt.username = ""
+        SharePreferenceExt.password = ""
+        SharePreferenceExt.token = ""
+        startActivity(intent)
     }
 
     override fun addObserver() {

@@ -1,7 +1,9 @@
 package com.duyvv.kmadoc.data.repository
 
 import com.duyvv.kmadoc.data.dto.request.BaseCreateFormRequest
+import com.duyvv.kmadoc.data.dto.request.CheckLockStudentRequest
 import com.duyvv.kmadoc.data.dto.request.GetListFormRequest
+import com.duyvv.kmadoc.data.dto.request.LockStudentRequest
 import com.duyvv.kmadoc.data.dto.request.OTPChangePassRequest
 import com.duyvv.kmadoc.data.dto.request.OTPCheckRequest
 import com.duyvv.kmadoc.data.dto.request.OTPSignUpRequest
@@ -9,10 +11,12 @@ import com.duyvv.kmadoc.data.dto.request.StatisticsRequest
 import com.duyvv.kmadoc.data.dto.request.UpdateStatusFormRequest
 import com.duyvv.kmadoc.data.dto.request.UploadFormRequest
 import com.duyvv.kmadoc.data.dto.response.BaseCRUDFormResponse
+import com.duyvv.kmadoc.data.dto.response.CheckLockStatusResponse
 import com.duyvv.kmadoc.data.dto.response.CountFormsResponse
 import com.duyvv.kmadoc.data.dto.response.CreateFormResponse
 import com.duyvv.kmadoc.data.dto.response.FormTypesResponse
 import com.duyvv.kmadoc.data.dto.response.ListFormResponse
+import com.duyvv.kmadoc.data.dto.response.LockStudentResponse
 import com.duyvv.kmadoc.data.dto.response.OTPResponse
 import com.duyvv.kmadoc.data.dto.response.StatisticsResponse
 import com.duyvv.kmadoc.data.dto.response.StudentResponse
@@ -62,6 +66,8 @@ interface FormManagementRepository {
     suspend fun sendOTPSignUp(request: OTPSignUpRequest): Result<OTPResponse>
     suspend fun checkOTP(request: OTPCheckRequest): Result<OTPResponse>
     suspend fun sendOTPChangePass(request: OTPChangePassRequest): Result<OTPResponse>
+    suspend fun updateLockStatus(request: LockStudentRequest): Result<LockStudentResponse>
+    suspend fun checkLockStatus(request: CheckLockStudentRequest): Result<CheckLockStatusResponse>
 }
 
 class FormManagementRepositoryImpl @Inject constructor(
@@ -253,6 +259,30 @@ class FormManagementRepositoryImpl @Inject constructor(
                     0 -> it
                     else -> throw Exception(DEFAULT_ERROR_MESSAGE)
                 }
+            } else {
+                throw Exception(it.message ?: DEFAULT_ERROR_MESSAGE)
+            }
+        }
+    }
+
+    override suspend fun updateLockStatus(request: LockStudentRequest): Result<LockStudentResponse> {
+        return runCatching {
+            service.updateLockStatus(request)
+        }.mapCatching {
+            if (it.message == "Successfull") {
+                it
+            } else {
+                throw Exception(it.message ?: DEFAULT_ERROR_MESSAGE)
+            }
+        }
+    }
+
+    override suspend fun checkLockStatus(request: CheckLockStudentRequest): Result<CheckLockStatusResponse> {
+        return runCatching {
+            service.checkLockStatus(request)
+        }.mapCatching {
+            if (it.message == "Successfull") {
+                it
             } else {
                 throw Exception(it.message ?: DEFAULT_ERROR_MESSAGE)
             }

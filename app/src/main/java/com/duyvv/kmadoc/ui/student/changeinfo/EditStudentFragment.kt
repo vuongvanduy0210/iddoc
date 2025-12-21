@@ -14,7 +14,6 @@ import com.duyvv.kmadoc.base.mvi.MviEffect
 import com.duyvv.kmadoc.data.model.Student
 import com.duyvv.kmadoc.ui.student.StudentDetailFragment
 import com.duyvv.kmadoc.ui.student.edit.EditStudentEffect
-import com.duyvv.kmadoc.ui.student.edit.EditStudentScreen
 import com.duyvv.kmadoc.ui.student.edit.EditStudentViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import es.dmoral.toasty.Toasty
