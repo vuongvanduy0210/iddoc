@@ -12,4 +12,7 @@
         <domain includeSubdomains="true">192.168.48.1</domain>
         <domain includeSubdomains="true">localhost</domain>
     </domain-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">192.168.0.103</domain>
+    </domain-config>
 </network-security-config>

@@ -150,7 +150,7 @@ fun ChangeInfoScreen(
 
         // Nút Cập nhật
         BaseButton(
-            modifier = modifier.height(56.dp), // Height chuẩn Material
+            modifier = modifier.height(70.dp),
             text = "Cập nhật thông tin",
             onClickButton = onClickUpdateInfo,
             enabled = isValid
