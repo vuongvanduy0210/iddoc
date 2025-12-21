@@ -65,17 +65,22 @@ class ChangeInfoFragment : BaseNonBindingFragment<ChangeInfoViewModel>() {
         when (effect) {
             is ChangeInfoContract.ChangeInfoEffect.ChangeInfoSuccess -> {
                 showSuccessDialog(title = "Cập nhật thông tin thành công") {
+                    // 1. Gửi tín hiệu reload (nếu cần cho màn Detail/List)
+                    findNavController().previousBackStackEntry?.savedStateHandle?.set("key_refresh_detail", true)
+                    try {
+                        findNavController().getBackStackEntry(com.duyvv.kmadoc.R.id.studentListFragment)
+                            .savedStateHandle["key_refresh_list"] = true
+                    } catch (e: Exception) {
+                        // Ignore nếu không có trong stack
+                    }
+
                     findNavController().popBackStack()
                 }
             }
 
-            is ChangeInfoContract.ChangeInfoEffect.GetStudentInfoSuccess -> {
+            is ChangeInfoContract.ChangeInfoEffect.GetStudentInfoSuccess -> { }
 
-            }
-
-            is ChangeInfoContract.ChangeInfoEffect.GetAdminInfoSuccess -> {
-
-            }
+            is ChangeInfoContract.ChangeInfoEffect.GetAdminInfoSuccess -> { }
         }
     }
 }

@@ -7,7 +7,7 @@ data class ChangeStudentInfoRequest(
     @SerializedName("birthPlace")
     val birthPlace: String? = null,
     @SerializedName("class")
-    val classX: String? = null,
+    val className: String? = null,
     @SerializedName("gender")
     val gender: Int? = null,
     @SerializedName("phoneNumber")

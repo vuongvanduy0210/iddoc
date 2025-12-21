@@ -9,6 +9,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.android.Android
+import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpRedirect
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
@@ -19,13 +20,13 @@ import io.ktor.client.request.header
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.gson.gson
+import java.security.SecureRandom
 import java.security.cert.X509Certificate
 import javax.inject.Qualifier
 import javax.inject.Singleton
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
-
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -37,11 +38,17 @@ object NetworkModule {
     fun provideFormManagementHttpClient(): HttpClient {
         return HttpClient(OkHttp) {
             engine {
-                val sslContext = trustAllSslContext()
-                val trustManager = sslContext.trustManagers[0] as X509TrustManager
-
+                // CẤU HÌNH BYPASS SSL (UNSAFE) TẠI ĐÂY
                 config {
-                    sslSocketFactory(sslContext.socketFactory, trustManager)
+                    // 1. Tạo TrustManager tin tưởng mọi chứng chỉ
+                    val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
+                        override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
+                        override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
+                        override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
+                    })
+                    val sslContext = SSLContext.getInstance("SSL")
+                    sslContext.init(null, trustAllCerts, SecureRandom())
+                    sslSocketFactory(sslContext.socketFactory, trustAllCerts[0] as X509TrustManager)
                     hostnameVerifier { _, _ -> true }
                 }
             }
@@ -61,6 +68,7 @@ object NetworkModule {
             }
         }
     }
+
 
     @Singleton
     @Provides
@@ -101,31 +109,6 @@ object NetworkModule {
     fun provideOCRService(@OCRClient client: HttpClient): OCRService {
         return OCRService(client)
     }
-
-    private fun trustAllSslContext(): SSLContext {
-        val trustAllCerts = arrayOf<TrustManager>(
-            object : X509TrustManager {
-                override fun checkClientTrusted(
-                    chain: Array<X509Certificate>,
-                    authType: String
-                ) {
-                }
-
-                override fun checkServerTrusted(
-                    chain: Array<X509Certificate>,
-                    authType: String
-                ) {
-                }
-
-                override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
-            }
-        )
-
-        return SSLContext.getInstance("SSL").apply {
-            init(null, trustAllCerts, SecureRandom())
-        }
-    }
-
 }
 
 @Qualifier
