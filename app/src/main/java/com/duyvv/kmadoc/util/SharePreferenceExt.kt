@@ -29,6 +29,14 @@ object SharePreferenceExt {
             SharePreferences.setValue("token", value)
         }
 
+    var refreshToken
+        get(): String {
+            return SharePreferences.valueOf("refresh_token", "")
+        }
+        set(value) {
+            SharePreferences.setValue("refresh_token", value)
+        }
+
     var userInfo
         get(): UserInfo {
             return try {

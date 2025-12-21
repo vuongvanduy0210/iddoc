@@ -114,4 +114,5 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.biometric)
     implementation(libs.ktor.client.okhttp)
+    implementation(libs.ktor.client.auth)
 }

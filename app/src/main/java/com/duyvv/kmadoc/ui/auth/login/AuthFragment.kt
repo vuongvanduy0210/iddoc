@@ -74,6 +74,7 @@ class AuthFragment : BaseNonBindingFragment<AuthViewModel>() {
                     if (!it.info?.accessToken.isNullOrEmpty()) {
                         Log.d("TAG++++++", "handleEffect: ${it.info.accessToken}")
                         SharePreferenceExt.token = it.info.accessToken
+                        SharePreferenceExt.refreshToken = it.info.refreshToken ?: ""
                         SharePreferenceExt.username = viewModel.userName.value
                         SharePreferenceExt.password = viewModel.password.value
                         Toasty.success(requireContext(), "Đăng nhập thành công").show()

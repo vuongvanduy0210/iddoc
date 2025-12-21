@@ -1,6 +1,7 @@
 package com.duyvv.kmadoc.di
 
 import android.util.Log
+import com.duyvv.kmadoc.data.dto.response.LoginResponse
 import com.duyvv.kmadoc.data.remote.service.FormManagementService
 import com.duyvv.kmadoc.data.remote.service.OCRService
 import com.duyvv.kmadoc.util.AuthEventManager
@@ -10,21 +11,27 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.ktor.client.HttpClient
+import io.ktor.client.call.body
 import io.ktor.client.engine.android.Android
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpRedirect
+import io.ktor.client.plugins.auth.Auth
+import io.ktor.client.plugins.auth.providers.BearerTokens
+import io.ktor.client.plugins.auth.providers.bearer
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
-import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.gson.gson
 import okhttp3.Interceptor
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
+import javax.inject.Provider
 import javax.inject.Qualifier
 import javax.inject.Singleton
 import javax.net.ssl.SSLContext
@@ -37,39 +44,74 @@ object NetworkModule {
 
     @Singleton
     @Provides
-    @FormManagementClient
-    fun provideFormManagementHttpClient(): HttpClient {
+    fun provideTokenProvider(): TokenProvider {
+        return TokenProvider()
+    }
+
+    @Singleton
+    @Provides
+    @UnAuthClient
+    fun provideUnAuthHttpClient(): HttpClient {
         return HttpClient(OkHttp) {
             engine {
                 config {
+                    val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
+                        override fun checkClientTrusted(
+                            chain: Array<out X509Certificate>?,
+                            authType: String?
+                        ) {
+                        }
+
+                        override fun checkServerTrusted(
+                            chain: Array<out X509Certificate>?,
+                            authType: String?
+                        ) {
+                        }
+
+                        override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
+                    })
+                    val sslContext = SSLContext.getInstance("SSL")
+                    sslContext.init(null, trustAllCerts, SecureRandom())
+                    sslSocketFactory(sslContext.socketFactory, trustAllCerts[0] as X509TrustManager)
+                    hostnameVerifier { _, _ -> true }
+                }
+            }
+            install(ContentNegotiation) { gson() }
+            install(Logging) { level = LogLevel.ALL }
+
+            defaultRequest {
+                url("https://${SharePreferenceExt.lastDomain}:3443/")
+                contentType(ContentType.Application.Json)
+            }
+        }
+    }
+
+
+    @Singleton
+    @Provides
+    @AuthClient
+    fun provideFormManagementHttpClient(tokenProvider: TokenProvider): HttpClient {
+        return HttpClient(OkHttp) {
+            engine {
+                config {
+                    // ... (Giữ nguyên phần Interceptor bắt lỗi 423 và SSL Config của bạn)
                     addInterceptor(Interceptor { chain ->
                         val request = chain.request()
                         val response = chain.proceed(request)
-
-                        // Kiểm tra mã lỗi 423
                         if (response.code == 423) {
-                            Log.d("TAG", "OkHttp Interceptor: Bắt được 423 Locked")
-
+                            // ... Logic logout giữ nguyên
                             try {
-                                // Sử dụng peekBody để đọc nội dung mà không làm hỏng luồng dữ liệu (không consume response)
-                                // Đọc tối đa 1MB text để check message
                                 val errorBody = response.peekBody(1024 * 1024).string()
-
-                                Log.d("TAG", "Error Body: $errorBody")
-
                                 if (errorBody.contains("Account is locked! please contact admin to unlock.")) {
-                                    Log.d("TAG", "Triggering Logout...")
-
-                                    // Thực hiện logout
                                     AuthEventManager.triggerLogout()
                                 }
                             } catch (e: Exception) {
-                                Log.e("TAG", "Lỗi đọc body trong Interceptor: ${e.message}")
                                 e.printStackTrace()
                             }
                         }
                         response
                     })
+                    // ... SSL Config giữ nguyên
                     val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
                         override fun checkClientTrusted(
                             chain: Array<out X509Certificate>?,
@@ -100,9 +142,50 @@ object NetworkModule {
                 level = LogLevel.ALL
             }
 
+            install(Auth) {
+                bearer {
+                    loadTokens {
+                        val access = tokenProvider.getAccessToken()
+                        val refresh = tokenProvider.getRefreshToken()
+                        Log.d(
+                            "TAG++++++++++++++",
+                            "provideFormManagementHttpClient: $access, $refresh"
+                        )
+                        if (access.isNotBlank()) {
+                            BearerTokens(access, refresh)
+                        } else {
+                            null
+                        }
+                    }
+                    refreshTokens {
+                        try {
+                            val refreshToken = oldTokens?.refreshToken ?: return@refreshTokens null
+                            val response =
+                                client.post("https://${SharePreferenceExt.lastDomain}:3443/v1/students/refresh") {
+                                    setBody(mapOf("refreshToken" to refreshToken))
+                                    markAsRefreshTokenRequest() // Đánh dấu đây là request refresh để tránh loop
+                                }
+                                    .body<LoginResponse>() // Đảm bảo LoginResponse match với response trả về
+                            Log.d("TAG+++", "provideFormManagementHttpClient: $response")
+                            val newAccess = response.info?.accessToken ?: ""
+                            val newRefresh = response.info?.refreshToken ?: ""
+                            if (newAccess.isNotBlank()) {
+                                tokenProvider.save(newAccess, newRefresh.ifBlank { refreshToken })
+                                BearerTokens(newAccess, newRefresh.ifBlank { refreshToken })
+                            } else {
+                                null
+                            }
+                        } catch (e: Exception) {
+                            Log.e("TAG+++", "provideFormManagementHttpClient: ${e.message}")
+                            tokenProvider.clear()
+                            null
+                        }
+                    }
+                }
+            }
+
             defaultRequest {
                 url("https://${SharePreferenceExt.lastDomain}:3443/")
-                header("Authorization", "Bearer ${SharePreferenceExt.token}")
                 contentType(ContentType.Application.Json)
             }
         }
@@ -139,8 +222,10 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideFormManagementService(@FormManagementClient client: HttpClient): FormManagementService {
-        return FormManagementService(client)
+    fun provideFormManagementService(
+        @AuthClient clientProvider: Provider<HttpClient>
+    ): FormManagementService {
+        return FormManagementService(clientProvider)
     }
 
     @Provides
@@ -152,7 +237,11 @@ object NetworkModule {
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
-annotation class FormManagementClient
+annotation class AuthClient
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class UnAuthClient
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)

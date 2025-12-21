@@ -1,5 +1,6 @@
 package com.duyvv.kmadoc.di
 
+import com.duyvv.kmadoc.data.remote.service.AuthService
 import com.duyvv.kmadoc.data.remote.service.FormManagementService
 import com.duyvv.kmadoc.data.remote.service.OCRService
 import com.duyvv.kmadoc.data.repository.AuthRepository
@@ -12,6 +13,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Provider
 import javax.inject.Singleton
 
 @Module
@@ -20,14 +22,18 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideAuthRepository(formManagementService: FormManagementService): AuthRepository {
-        return AuthRepositoryImpl(formManagementService)
+    fun provideAuthRepository(
+        authService: AuthService
+    ): AuthRepository {
+        return AuthRepositoryImpl(authService)
     }
 
     @Provides
     @Singleton
-    fun provideFormManagementRepository(formManagementService: FormManagementService): FormManagementRepository {
-        return FormManagementRepositoryImpl(formManagementService)
+    fun provideFormManagementRepository(
+        formManagementServiceProvider: Provider<FormManagementService>
+    ): FormManagementRepository {
+        return FormManagementRepositoryImpl(formManagementServiceProvider)
     }
 
     @Provides

@@ -12,5 +12,7 @@ data class LoginResponse(
 
 data class Info(
     @SerializedName("accessToken")
-    val accessToken: String? = null
+    val accessToken: String? = null,
+    @SerializedName("refreshToken")
+    val refreshToken: String? = null
 )

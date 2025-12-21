@@ -1,6 +1,8 @@
 package com.duyvv.kmadoc.data.repository
 
 import com.duyvv.kmadoc.data.dto.request.BaseCreateFormRequest
+import com.duyvv.kmadoc.data.dto.request.ChangeAdminInfoRequest
+import com.duyvv.kmadoc.data.dto.request.ChangeStudentInfoRequest
 import com.duyvv.kmadoc.data.dto.request.CheckLockStudentRequest
 import com.duyvv.kmadoc.data.dto.request.GetListFormRequest
 import com.duyvv.kmadoc.data.dto.request.LockStudentRequest
@@ -10,6 +12,7 @@ import com.duyvv.kmadoc.data.dto.request.OTPSignUpRequest
 import com.duyvv.kmadoc.data.dto.request.StatisticsRequest
 import com.duyvv.kmadoc.data.dto.request.UpdateStatusFormRequest
 import com.duyvv.kmadoc.data.dto.request.UploadFormRequest
+import com.duyvv.kmadoc.data.dto.response.AdminInfoResponse
 import com.duyvv.kmadoc.data.dto.response.BaseCRUDFormResponse
 import com.duyvv.kmadoc.data.dto.response.CheckLockStatusResponse
 import com.duyvv.kmadoc.data.dto.response.CountFormsResponse
@@ -18,15 +21,34 @@ import com.duyvv.kmadoc.data.dto.response.FormTypesResponse
 import com.duyvv.kmadoc.data.dto.response.ListFormResponse
 import com.duyvv.kmadoc.data.dto.response.LockStudentResponse
 import com.duyvv.kmadoc.data.dto.response.OTPResponse
+import com.duyvv.kmadoc.data.dto.response.SignUpResponse
 import com.duyvv.kmadoc.data.dto.response.StatisticsResponse
+import com.duyvv.kmadoc.data.dto.response.StudentInfoResponse
 import com.duyvv.kmadoc.data.dto.response.StudentResponse
 import com.duyvv.kmadoc.data.dto.response.UpdateStatusFormResponse
 import com.duyvv.kmadoc.data.remote.service.FormManagementService
+import com.duyvv.kmadoc.data.usecase.ChangePasswordParams
 import com.duyvv.kmadoc.util.DEFAULT_ERROR_MESSAGE
 import com.duyvv.kmadoc.util.logd
 import javax.inject.Inject
+import javax.inject.Provider
 
 interface FormManagementRepository {
+    suspend fun changeStudentInfo(
+        studentId: String,
+        request: ChangeStudentInfoRequest
+    ): Result<SignUpResponse>
+
+    suspend fun changeAdminInfo(
+        studentId: String,
+        request: ChangeAdminInfoRequest
+    ): Result<SignUpResponse>
+
+    suspend fun getStudentInfo(studentId: String): Result<StudentInfoResponse>
+
+    suspend fun getAdminInfo(adminId: String): Result<AdminInfoResponse>
+
+    suspend fun changePass(request: ChangePasswordParams): Result<SignUpResponse>
     suspend fun createForm(
         studentId: String = "",
         categoryId: String = "",
@@ -71,8 +93,75 @@ interface FormManagementRepository {
 }
 
 class FormManagementRepositoryImpl @Inject constructor(
-    private val service: FormManagementService
+    private val serviceProvider: Provider<FormManagementService>
 ) : FormManagementRepository {
+    private fun service(): FormManagementService = serviceProvider.get()
+
+    override suspend fun changeStudentInfo(
+        studentId: String,
+        request: ChangeStudentInfoRequest
+    ): Result<SignUpResponse> {
+        return runCatching {
+            service().changeStudentInfo(studentId, request)
+        }.mapCatching {
+            if (it.message == "Successfull") {
+                it
+            } else {
+                throw Exception(it.message ?: DEFAULT_ERROR_MESSAGE)
+            }
+        }
+    }
+
+    override suspend fun changeAdminInfo(
+        adminId: String,
+        request: ChangeAdminInfoRequest
+    ): Result<SignUpResponse> {
+        return runCatching {
+            service().changeAdminInfo(adminId, request)
+        }.mapCatching {
+            if (it.message == "Successfull") {
+                it
+            } else {
+                throw Exception(it.message ?: DEFAULT_ERROR_MESSAGE)
+            }
+        }
+    }
+
+    override suspend fun getStudentInfo(studentId: String): Result<StudentInfoResponse> {
+        return runCatching {
+            service().getStudentInfo(studentId)
+        }.mapCatching {
+            if (it.message == "Successfull") {
+                it
+            } else {
+                throw Exception(it.message ?: DEFAULT_ERROR_MESSAGE)
+            }
+        }
+    }
+
+    override suspend fun getAdminInfo(adminId: String): Result<AdminInfoResponse> {
+        return runCatching {
+            service().getAdminInfo(adminId)
+        }.mapCatching {
+            if (it.message == "Successfull") {
+                it
+            } else {
+                throw Exception(it.message ?: DEFAULT_ERROR_MESSAGE)
+            }
+        }
+    }
+
+    override suspend fun changePass(request: ChangePasswordParams): Result<SignUpResponse> {
+        return runCatching {
+            service().changePassword(request)
+        }.mapCatching {
+            if (it.message == "Successfull") {
+                it
+            } else {
+                throw Exception(it.message ?: DEFAULT_ERROR_MESSAGE)
+            }
+        }
+    }
 
     override suspend fun createForm(
         studentId: String,
@@ -80,7 +169,7 @@ class FormManagementRepositoryImpl @Inject constructor(
         body: BaseCreateFormRequest
     ): Result<CreateFormResponse> {
         return runCatching {
-            service.createForm(studentId, categoryId, body)
+            service().createForm(studentId, categoryId, body)
         }.mapCatching { response ->
             if (response.message == "Successfull") {
                 response
@@ -92,7 +181,7 @@ class FormManagementRepositoryImpl @Inject constructor(
 
     override suspend fun getFormTypes(): Result<FormTypesResponse> {
         return runCatching {
-            service.getFormTypes()
+            service().getFormTypes()
         }.mapCatching {
             if (it.message == "Successfull") {
                 it
@@ -108,7 +197,7 @@ class FormManagementRepositoryImpl @Inject constructor(
         request: GetListFormRequest
     ): Result<ListFormResponse> {
         return runCatching {
-            service.getListForm(studentId, categoryId, request)
+            service().getListForm(studentId, categoryId, request)
         }.mapCatching {
             if (it.message == "Successfull") {
                 it
@@ -123,7 +212,7 @@ class FormManagementRepositoryImpl @Inject constructor(
         request: UpdateStatusFormRequest
     ): Result<UpdateStatusFormResponse> {
         return runCatching {
-            service.updateStatusForm(
+            service().updateStatusForm(
                 formId = formId,
                 request = request
             )
@@ -141,7 +230,7 @@ class FormManagementRepositoryImpl @Inject constructor(
         request: UploadFormRequest
     ): Result<BaseCRUDFormResponse> {
         return runCatching {
-            service.uploadForm(adminId, request)
+            service().uploadForm(adminId, request)
         }.mapCatching {
             if (it.message == "Successfull") {
                 it
@@ -156,7 +245,7 @@ class FormManagementRepositoryImpl @Inject constructor(
         request: BaseCreateFormRequest
     ): Result<BaseCRUDFormResponse> {
         return runCatching {
-            service.updateForm(formId, request)
+            service().updateForm(formId, request)
         }.mapCatching {
             if (it.message == "Successfull") {
                 it
@@ -168,7 +257,7 @@ class FormManagementRepositoryImpl @Inject constructor(
 
     override suspend fun deleteForm(formId: String): Result<BaseCRUDFormResponse> {
         return runCatching {
-            service.deleteForm(formId)
+            service().deleteForm(formId)
         }.mapCatching {
             if (it.message == "Successfull") {
                 it
@@ -180,7 +269,7 @@ class FormManagementRepositoryImpl @Inject constructor(
 
     override suspend fun getStatisticsForm(request: StatisticsRequest): Result<StatisticsResponse> {
         return runCatching {
-            service.getStatisticsForm(request)
+            service().getStatisticsForm(request)
         }.mapCatching {
             if (it.message == "Successfull") {
                 it
@@ -192,7 +281,7 @@ class FormManagementRepositoryImpl @Inject constructor(
 
     override suspend fun countForms(): Result<CountFormsResponse> {
         return runCatching {
-            service.countForms()
+            service().countForms()
         }.mapCatching {
             if (it.message == "Successfull") {
                 it
@@ -204,7 +293,7 @@ class FormManagementRepositoryImpl @Inject constructor(
 
     override suspend fun getListStudents(): Result<StudentResponse> {
         return runCatching {
-            service.getListStudents()
+            service().getListStudents()
         }.mapCatching {
             if (it.message == "Successfull") {
                 it
@@ -216,7 +305,7 @@ class FormManagementRepositoryImpl @Inject constructor(
 
     override suspend fun sendOTPSignUp(request: OTPSignUpRequest): Result<OTPResponse> {
         return runCatching {
-            service.sendOTPSignUp(request)
+            service().sendOTPSignUp(request)
         }.mapCatching {
             if (it.message == "Successfull") {
                 return@mapCatching when (it.info?.status) {
@@ -233,7 +322,7 @@ class FormManagementRepositoryImpl @Inject constructor(
 
     override suspend fun checkOTP(request: OTPCheckRequest): Result<OTPResponse> {
         return runCatching {
-            service.checkOTP(request)
+            service().checkOTP(request)
         }.mapCatching {
             logd("checkOTP: $it")
             if (it.message == "Successfull") {
@@ -252,7 +341,7 @@ class FormManagementRepositoryImpl @Inject constructor(
 
     override suspend fun sendOTPChangePass(request: OTPChangePassRequest): Result<OTPResponse> {
         return runCatching {
-            service.sendOTPChangePass(request)
+            service().sendOTPChangePass(request)
         }.mapCatching {
             if (it.message == "Successfull") {
                 return@mapCatching when (it.info?.status) {
@@ -267,7 +356,7 @@ class FormManagementRepositoryImpl @Inject constructor(
 
     override suspend fun updateLockStatus(request: LockStudentRequest): Result<LockStudentResponse> {
         return runCatching {
-            service.updateLockStatus(request)
+            service().updateLockStatus(request)
         }.mapCatching {
             if (it.message == "Successfull") {
                 it
@@ -279,7 +368,7 @@ class FormManagementRepositoryImpl @Inject constructor(
 
     override suspend fun checkLockStatus(request: CheckLockStudentRequest): Result<CheckLockStatusResponse> {
         return runCatching {
-            service.checkLockStatus(request)
+            service().checkLockStatus(request)
         }.mapCatching {
             if (it.message == "Successfull") {
                 it
